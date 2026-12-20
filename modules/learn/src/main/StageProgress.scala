@@ -22,7 +22,23 @@ object StageProgress:
   opaque type Score = Int
   object Score extends OpaqueInt[Score]
 
-  val allStageNames = Set(
+  val novixxiaStageNames = Set(
+    "novixxiaStomper",
+    "novixxiaCircle",
+    "novixxiaDefender",
+    "novixxiaSailor",
+    "novixxiaKing",
+    "novixxiaPawn",
+    "novixxiaCapture",
+    "novixxiaCheck",
+    "novixxiaOutOfCheck",
+    "novixxiaCheckmate",
+    "novixxiaSetup",
+    "novixxiaStalemate",
+    "novixxiaLone"
+  )
+
+  val allStageNames = novixxiaStageNames ++ Set(
     "bishop",
     "capture",
     "castling",

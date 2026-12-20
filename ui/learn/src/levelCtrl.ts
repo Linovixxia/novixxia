@@ -89,7 +89,7 @@ export class LevelCtrl {
       coordinates: true,
       turnColor: chess.getColor(),
       check: chess.instance.isCheck(),
-      autoCastle: blueprint.autoCastle,
+      autoCastle: false,
       movable: {
         free: false,
         color: chess.getColor(),
@@ -103,7 +103,7 @@ export class LevelCtrl {
           if (!this.promotionCtrl.start(orig, dest, sendMove)) sendMove(orig, dest);
         },
       },
-      premovable: { enabled: true },
+      premovable: { enabled: false },
       drawable: { enabled: true, eraseOnMovablePieceClick: true },
       highlight: { lastMove: true },
       animation: {
@@ -137,16 +137,14 @@ export class LevelCtrl {
       failure();
       return true;
     };
-    const enemyRoleToBeCaptured = (orig: SquareName, dest: SquareName): Role | undefined => {
+    const enemyRoleToBeCaptured = (dest: SquareName): Role | undefined => {
       const destSquare = parseSquare(dest);
-      const pieceBeingMoved = chess.instance.board.get(parseSquare(orig));
-      const enPassant = destSquare === chess.instance.epSquare && pieceBeingMoved?.role === 'pawn';
-      return enPassant ? 'pawn' : chess.instance.board.get(destSquare)?.role;
+      return chess.instance.board.get(destSquare)?.role;
     };
 
     return (orig: SquareName, dest: SquareName, prom?: PromotionRole) => {
       vm.nbMoves++;
-      const enemyRoleCaptured = enemyRoleToBeCaptured(orig, dest);
+      const enemyRoleCaptured = enemyRoleToBeCaptured(dest);
       const move = chess.move(orig, dest, prom);
       if (move) this.setFen(chess.fen(), blueprint.color, new Map(), [orig, dest]);
       else {
@@ -195,7 +193,6 @@ export class LevelCtrl {
       } else {
         ground.selectSquare(dest);
         if (!inScenario) {
-          if (blueprint.color !== chess.getColor()) chess.instance.epSquare = undefined;
           chess.setColor(blueprint.color);
           this.setColorDests(blueprint.color, this.makeChessDests());
         }
@@ -232,12 +229,20 @@ export class LevelCtrl {
 
   showKingAttackers = () =>
     this.withGround(ground => {
-      const turn = this.chess.getColor();
-      const kingKey = this.chess.kingKey(opposite(turn));
-      const shapes = this.chess
-        .moves(this.chess.instance)
-        .filter(m => makeSquare(m.to) === kingKey)
-        .map(m => arrow(makeUci(m), 'red'));
+      const turn = opposite(this.chess.getColor());
+      const king = this.chess.instance.board.kingOf(turn);
+      const attackers =
+        king === undefined
+          ? []
+          : Array.from(
+              this.chess.instance.kingAttackers(
+                king,
+                this.chess.getColor(),
+                this.chess.instance.board.occupied,
+              ),
+            );
+      const shapes =
+        king === undefined ? [] : attackers.map(from => arrow(makeSquare(from) + makeSquare(king), 'red'));
       ground.set({ check: turn });
       this.setShapes(shapes);
     });

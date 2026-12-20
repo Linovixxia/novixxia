@@ -1629,6 +1629,10 @@ interface I18n {
     checkInTwoIntro: string;
     /** Chess pieces */
     chessPieces: string;
+    /** The circle moves and captures any distance diagonally, or one square horizontally or vertically. */
+    circleIntro: string;
+    /** Diagonal slides and orthogonal steps */
+    circleMoves: string;
     /** Combat */
     combat: string;
     /** Congratulations! You know how to fight with chess pieces! */
@@ -1637,6 +1641,12 @@ interface I18n {
     combatIntro: string;
     /** Defeat the opponent's king */
     defeatTheOpponentsKing: string;
+    /** The defender moves and captures one square diagonally. It can also capture an enemy two squares diagonally away, jumping over the square between. */
+    defenderIntro: string;
+    /** Capture by jumping two squares diagonally. The intervening square can be occupied. */
+    defenderJumpGoal: string;
+    /** Diagonal steps and jumping captures */
+    defenderMoves: string;
     /** Defend your king */
     defendYourKing: string;
     /** Don't let them take */
@@ -1713,6 +1723,8 @@ interface I18n {
     learnChess: string;
     /** Learn common chess positions */
     learnCommonChessPositions: string;
+    /** Learn Novixxia */
+    learnNovixxia: string;
     /** Let's go! */
     letsGo: string;
     /** Mate in one */
@@ -1733,6 +1745,54 @@ interface I18n {
     nextX: I18nFormat;
     /** There is no escape, */
     noEscape: string;
+    /** Capture opposing pieces using the Novixxia movement rules. */
+    novixxiaCaptureIntro: string;
+    /** The circle */
+    novixxiaCircle: string;
+    /** The defender */
+    novixxiaDefender: string;
+    /** You know the basics of Novixxia! */
+    novixxiaLearned: string;
+    /** Lesson complete! */
+    novixxiaLessonComplete: string;
+    /** Capture the pawn so that each side has only one non-king piece. */
+    novixxiaLoneGoal: string;
+    /** The game is drawn when each player has at most one non-king piece. King and stomper versus king and sailor is a draw, but two stompers versus a lone king is not. */
+    novixxiaLoneIntro: string;
+    /** Both sides have fewer than two non-king pieces */
+    novixxiaLoneSubtitle: string;
+    /** The lone piece rule */
+    novixxiaLoneTitle: string;
+    /** Checkmate wins the game unless the lone piece draw applies. */
+    novixxiaMateComplete: string;
+    /** Capture diagonally forward to collect the stars. */
+    novixxiaPawnCapture: string;
+    /** Move forward one square at a time to collect the stars. */
+    novixxiaPawnForward: string;
+    /** A pawn moves one square forward, captures one square diagonally forward, and always promotes to a stomper. There are no double moves or en passant. */
+    novixxiaPawnIntro: string;
+    /** One square forward; captures diagonally */
+    novixxiaPawnMoves: string;
+    /** Novixxia pieces */
+    novixxiaPieces: string;
+    /** Move to the last rank. The pawn automatically becomes a stomper. */
+    novixxiaPromoteGoal: string;
+    /** Get a free Linovixxia account */
+    novixxiaRegister: string;
+    /** The sailor */
+    novixxiaSailor: string;
+    /** This is the initial position. Make any legal move to continue. */
+    novixxiaSetupGoal: string;
+    /** This is the Novixxia starting position. Both central pawns start one square ahead of the others. There is no castling. */
+    novixxiaSetupIntro: string;
+    /** Stalemate Black: leave no legal moves without giving check. */
+    novixxiaStalemateGoal: string;
+    /** A player who has no legal move and is not in check is stalemated and loses, unless the lone piece draw already applies. */
+    novixxiaStalemateIntro: string;
+    /** The stalemated player loses */
+    novixxiaStalemateSubtitle: string;
+    /** The stomper */
+    novixxiaStomper: string;
     /** Opponents from around the world */
     opponentsFromAroundTheWorld: string;
     /** Out of check */
@@ -1815,6 +1875,10 @@ interface I18n {
     rookGoal: string;
     /** The rook is a powerful piece. Are you ready to command it? */
     rookIntro: string;
+    /** The sailor moves and captures one square horizontally or vertically. It does not jump like a chess knight. */
+    sailorIntro: string;
+    /** One square horizontally or vertically */
+    sailorMoves: string;
     /** Select the piece you want! */
     selectThePieceYouWant: string;
     /** Stage %s */
@@ -1829,6 +1893,8 @@ interface I18n {
     stalemateGoal: string;
     /** When a player is not in check and does not have a legal move, it's a stalemate. The game is drawn: no one wins, no one loses. */
     stalemateIntro: string;
+    /** The stomper moves and captures any number of squares horizontally or vertically, like a rook in chess. */
+    stomperIntro: string;
     /** Take all the pawns en passant! */
     takeAllThePawnsEnPassant: string;
     /** Take the black pieces! */

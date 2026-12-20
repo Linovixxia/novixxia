@@ -2,15 +2,15 @@ import { arrow, assetUrl, pieceImg, toLevel } from '../util';
 import type { StageNoID } from './list';
 
 const stage: StageNoID = {
-  key: 'rook',
-  title: i18n.learn.theRook,
+  key: 'novixxiaStomper',
+  title: i18n.learn.novixxiaStomper,
   subtitle: i18n.learn.itMovesInStraightLines,
-  image: assetUrl + 'images/learn/pieces/R.svg',
-  intro: i18n.learn.rookIntro,
+  image: assetUrl + 'piece/cburnett/wR.svg',
+  intro: i18n.learn.stomperIntro,
   illustration: pieceImg('rook'),
   levels: [
     {
-      goal: i18n.learn.rookGoal,
+      goal: i18n.learn.grabAllTheStars,
       fen: '8/8/8/8/8/8/4R3/8 w - -',
       apples: 'e7',
       nbMoves: 1,
@@ -36,18 +36,18 @@ const stage: StageNoID = {
       nbMoves: 5,
     },
     {
-      goal: i18n.learn.useTwoRooks,
+      goal: i18n.learn.grabAllTheStars,
       fen: '8/1R6/8/8/3R4/8/8/8 w - -',
       apples: 'a4 g3 g7 h4',
       nbMoves: 4,
     },
     {
-      goal: i18n.learn.useTwoRooks,
+      goal: i18n.learn.grabAllTheStars,
       fen: '8/8/8/8/8/5R2/8/R7 w - -',
       apples: 'b7 d1 d5 f2 f7 g4 g7',
       nbMoves: 7,
     },
   ].map(toLevel),
-  complete: i18n.learn.rookComplete,
+  complete: i18n.learn.novixxiaLessonComplete,
 };
 export default stage;

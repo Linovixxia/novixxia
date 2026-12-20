@@ -73,7 +73,7 @@ function renderHome(ctrl: SideCtrl) {
   return div('.learn__side-home', [
     div('.learn__side-home__header', [
       helmImg('.decoration'),
-      div('.learn__side-home__title', [h1(i18n.learn.learnChess), h2(i18n.learn.byPlaying)]),
+      div('.learn__side-home__title', [h1(i18n.learn.learnNovixxia), h2(i18n.learn.byPlaying)]),
     ]),
     div('.progress', [
       div('.text', i18n.learn.progressX(progress + '%')),

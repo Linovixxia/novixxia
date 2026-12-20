@@ -33,14 +33,13 @@ export class LearnCtrl {
 
   setStageLevelFromHash = () => {
     const { stageId, levelId } = extractHashParameters();
-    this.opts.stageId = stageId;
+    const stage = stageId === null ? undefined : stageById[stageId];
+    this.opts.stageId = stage ? stageId : null;
     this.opts.levelId =
       // use the level id from the hash path if it exists
-      levelId ||
+      (stage && levelId && levelId > 0 && levelId <= stage.levels.length ? levelId : null) ||
       // otherwise find a level id based on the last completed level
       (() => {
-        if (!stageId) return null;
-        const stage = stageById[stageId];
         if (!stage) return null;
         const result = this.data.stages[stage.key];
         let it = 0;

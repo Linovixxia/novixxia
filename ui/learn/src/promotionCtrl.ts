@@ -31,12 +31,8 @@ export class PromotionCtrl {
         piece?.role === 'pawn' &&
         ((dest[1] === '1' && piece.color === 'black') || (dest[1] === '8' && piece.color === 'white'))
       ) {
-        this.promoting = {
-          orig,
-          dest,
-          callback,
-        };
-        this.redraw();
+        this.promote(dest, 'rook');
+        callback(orig, dest, 'rook');
         return true;
       }
       return false;

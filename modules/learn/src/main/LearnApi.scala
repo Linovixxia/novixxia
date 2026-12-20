@@ -22,7 +22,7 @@ final class LearnApi(coll: Coll)(using Executor):
   def reset(user: UserId) =
     coll.delete.one(bid(user)).void
 
-  private val maxCompletion = 110
+  private val maxCompletion = 33
 
   def completionPercent(userIds: List[UserId]): Fu[Map[UserId, Int]] =
     coll
@@ -31,6 +31,7 @@ final class LearnApi(coll: Coll)(using Executor):
         Match(bdoc("_id".in(userIds))) -> List(
           Project(bdoc("stages" -> bdoc("$objectToArray" -> "$stages"))),
           UnwindField("stages"),
+          Match(bdoc("stages.k".in(StageProgress.novixxiaStageNames))),
           Project(
             bdoc(
               "stages" -> bdoc(

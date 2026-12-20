@@ -6,22 +6,17 @@ import type { AssertData } from '../levelCtrl';
 import type { ScenarioLevel } from '../scenario';
 import bishop from './bishop';
 import capture from './capture';
-import castling from './castling';
 import check1 from './check1';
-import check2 from './check2';
 import checkmate1 from './checkmate1';
-import combat from './combat';
-import enpassant from './enpassant';
 import king from './king';
 import knight from './knight';
+import lone from './lone';
 import outOfCheck from './outOfCheck';
 import pawn from './pawn';
-import protection from './protection';
 import queen from './queen';
 import rook from './rook';
 import setup from './setup';
 import stalemate from './stalemate';
-import value from './value';
 
 export type Level = LevelBase & LevelDefaults;
 export type LevelPartial = LevelBase & Partial<LevelDefaults>;
@@ -85,28 +80,18 @@ interface RawCateg {
 const rawCategs: RawCateg[] = [
   {
     key: 'chess-pieces',
-    name: i18n.learn.chessPieces,
-    stages: [rook, bishop, queen, king, knight, pawn],
+    name: i18n.learn.novixxiaPieces,
+    stages: [rook, bishop, queen, knight, king, pawn],
   },
   {
     key: 'fundamentals',
     name: i18n.learn.fundamentals,
-    stages: [capture, protection, combat, check1, outOfCheck, checkmate1],
+    stages: [capture, check1, outOfCheck, checkmate1],
   },
   {
     key: 'intermediate',
     name: i18n.learn.intermediate,
-    stages: [setup, castling, enpassant, stalemate],
-  },
-  {
-    key: 'advanced',
-    name: i18n.learn.advanced,
-    stages: [
-      value,
-      // draw,
-      // fork,
-      check2,
-    ],
+    stages: [setup, stalemate, lone],
   },
 ];
 
@@ -128,6 +113,7 @@ export const byKey = stagesByKey;
 
 export function stageIdToCategId(stageId: number): number | undefined {
   const stage = stagesById[stageId];
+  if (!stage) return undefined;
   const maybeFound = categs.findIndex(c => c.stages.some(s => s.key === stage.key));
   return maybeFound !== -1 ? maybeFound : undefined;
 }

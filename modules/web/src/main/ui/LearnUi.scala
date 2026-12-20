@@ -11,7 +11,7 @@ final class LearnUi(helpers: Helpers):
   import trans.learn as trl
 
   def apply(data: Option[play.api.libs.json.JsValue])(using ctx: Context) =
-    Page(s"${trl.learnChess.txt()} - ${trl.byPlaying.txt()}")
+    Page(s"${trl.learnNovixxia.txt()} - ${trl.byPlaying.txt()}")
       .js:
         PageModule(
           "learn",
@@ -30,8 +30,8 @@ final class LearnUi(helpers: Helpers):
       .i18nOpt(ctx.speechSynthesis, _.nvui)
       .js(ctx.blind.option(Esm("learn.nvui")))
       .graph(
-        title = "Learn chess by playing",
-        description = "You don't know much about chess? Excellent! Let's have fun and learn to play chess!",
+        title = "Learn Novixxia by playing",
+        description = "Learn the pieces and rules of Novixxia by playing.",
         url = routeUrl(routes.Learn.index)
       )
       .hrefLangs(lila.ui.LangPath(routes.Learn.index))

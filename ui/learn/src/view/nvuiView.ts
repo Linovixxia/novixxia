@@ -14,13 +14,6 @@ import type { LearnNvuiContext } from '../learn.nvui';
 import type { LevelCtrl } from '../levelCtrl';
 import type { RunCtrl } from '../run/runCtrl';
 import { categs } from '../stage/list';
-import type { PromotionRole } from '../util';
-const promotionByChar: Record<string, PromotionRole> = {
-  q: 'queen',
-  r: 'rook',
-  b: 'bishop',
-  n: 'knight',
-};
 
 export function renderNvui(ctx: LearnNvuiContext): VNode {
   const { ctrl } = ctx;
@@ -30,7 +23,7 @@ export function renderNvui(ctx: LearnNvuiContext): VNode {
 
 function renderMap(ctrl: LearnCtrl): VNode[] {
   return [
-    hl('h1', `${i18n.learn.learnChess} ${i18n.learn.byPlaying}`),
+    hl('h1', `${i18n.learn.learnNovixxia} ${i18n.learn.byPlaying}`),
     ...categs.map(categ =>
       hl('section', [
         hl('h2', categ.name),
@@ -296,17 +289,17 @@ function onSubmit(
       return;
     }
     const uci = nv.inputToMove(input, runCtrl.levelCtrl.chess.fen(), ground);
+    const requestedPromotion = input.match(/(?:=([nbrq])|[a-h][18]([nbrq]))$/i);
+    if (requestedPromotion && (requestedPromotion[1] || requestedPromotion[2]).toLowerCase() !== 'r') {
+      notify(i18n.learn.novixxiaPromoteGoal);
+      errorSound();
+      $input.val('');
+      return;
+    }
     if (typeof uci === 'string' && uci.length >= 4) {
       const orig = uci.slice(0, 2) as Key;
       const dest = uci.slice(2, 4) as Key;
-      const promotionChar = uci.length === 5 ? uci[4] : undefined;
-      // route through ground.move so capture detection, scenarios and completion hooks fire
       ground.move(orig, dest);
-      if (promotionChar && runCtrl.levelCtrl.promotionCtrl.promoting) {
-        // ground.move parked the move in promotionCtrl; resolve from input instead of the visual modal
-        const role = promotionByChar[promotionChar] ?? 'queen';
-        runCtrl.levelCtrl.promotionCtrl.finish(role);
-      }
     } else {
       notify(`Invalid move: ${raw}`);
       errorSound();

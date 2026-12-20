@@ -4,15 +4,14 @@ import type { LevelPartial, StageNoID } from './list';
 
 const imgUrl = assetUrl + 'images/learn/bowman.svg';
 const stage: StageNoID = {
-  key: 'capture',
+  key: 'novixxiaCapture',
   title: i18n.learn.capture,
   subtitle: i18n.learn.takeTheEnemyPieces,
   image: imgUrl,
-  intro: i18n.learn.captureIntro,
+  intro: i18n.learn.novixxiaCaptureIntro,
   illustration: roundSvg(imgUrl),
   levels: [
     {
-      // rook
       goal: i18n.learn.takeTheBlackPieces,
       fen: '8/2p2p2/8/8/8/2R5/8/8 w - -',
       nbMoves: 2,
@@ -20,36 +19,22 @@ const stage: StageNoID = {
       shapes: [arrow('c3c7'), arrow('c7f7')],
     },
     {
-      // queen
-      goal: i18n.learn.takeTheBlackPiecesAndDontLoseYours,
-      fen: '8/2r2p2/8/8/5Q2/8/8/8 w - -',
+      goal: i18n.learn.defenderJumpGoal,
+      fen: '8/8/5r2/8/3Q3p/8/8/8 w - -',
       nbMoves: 2,
       captures: 2,
-      shapes: [arrow('f4c7'), arrow('f4f7', 'red'), arrow('c7f7', 'yellow')],
+      shapes: [arrow('d4f6'), arrow('f6h4')],
     },
     {
-      // bishop
-      goal: i18n.learn.takeTheBlackPiecesAndDontLoseYours,
-      fen: '8/5r2/8/1r3p2/8/3B4/8/8 w - -',
-      nbMoves: 5,
-      captures: 3,
+      goal: i18n.learn.takeTheBlackPieces,
+      fen: '8/8/8/3pp3/3N4/8/8/8 w - -',
+      nbMoves: 2,
+      captures: 2,
+      shapes: [arrow('d4d5'), arrow('d5e5')],
     },
-    {
-      // queen
-      goal: i18n.learn.takeTheBlackPiecesAndDontLoseYours,
-      fen: '8/5b2/5p2/3n2p1/8/6Q1/8/8 w - -',
-      nbMoves: 7,
-      captures: 4,
-    },
-    {
-      // knight
-      goal: i18n.learn.takeTheBlackPiecesAndDontLoseYours,
-      fen: '8/3b4/2p2q2/8/3p1N2/8/8/8 w - -',
-      nbMoves: 6,
-      captures: 4,
-    },
-  ].map((l: LevelPartial, i) => toLevel({ ...l, pointsForCapture: true, success: extinct('black') }, i)),
-  complete: i18n.learn.captureComplete,
+  ].map((l: LevelPartial, i) =>
+    toLevel({ ...l, detectCapture: false, pointsForCapture: true, success: extinct('black') }, i),
+  ),
+  complete: i18n.learn.novixxiaLessonComplete,
 };
-
 export default stage;

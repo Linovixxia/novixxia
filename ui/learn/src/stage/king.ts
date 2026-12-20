@@ -2,10 +2,10 @@ import { arrow, assetUrl, pieceImg, toLevel } from '../util';
 import type { LevelPartial, StageNoID } from './list';
 
 const stage: StageNoID = {
-  key: 'king',
+  key: 'novixxiaKing',
   title: i18n.learn.theKing,
   subtitle: i18n.learn.theMostImportantPiece,
-  image: assetUrl + 'images/learn/pieces/K.svg',
+  image: assetUrl + 'piece/cburnett/wK.svg',
   intro: i18n.learn.kingIntro,
   illustration: pieceImg('king'),
   levels: [
@@ -29,6 +29,6 @@ const stage: StageNoID = {
       nbMoves: 8,
     },
   ].map((l: LevelPartial, i) => toLevel({ ...l, emptyApples: true }, i)),
-  complete: i18n.learn.kingComplete,
+  complete: i18n.learn.novixxiaLessonComplete,
 };
 export default stage;
