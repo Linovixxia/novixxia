@@ -32,6 +32,8 @@ export function insufficientMaterial(variant: VariantKey, fullFen: FEN): boolean
   )
     return false;
   const pieces = fullFen.split(' ')[0].replace(/[^a-z]/gi, '');
+  if (variant === 'standard' || variant === 'fromPosition')
+    return (pieces.match(/[PNBRQ]/g)?.length ?? 0) < 2 && (pieces.match(/[pnbrq]/g)?.length ?? 0) < 2;
   if (/^[Kk]{2}$/.test(pieces)) return true;
   if (/[prq]/i.test(pieces)) return false;
   if (/^[KkNn]{3}$/.test(pieces)) return true;

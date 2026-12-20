@@ -3,7 +3,7 @@ import { join, resolve, dirname } from 'node:path';
 import ps from 'node:process';
 import pc from 'picocolors';
 
-import { definedUnique, isEquivalent } from './algo.ts';
+import { definedUnique, isEquivalent } from '../../lib/src/algo.ts';
 
 export interface Package {
   root: string; // absolute path to package.json parentdir

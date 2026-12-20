@@ -58,13 +58,15 @@ export function findGlyphSquare(fen: FEN, color: Color): Key | undefined {
 const loserGlyph = (status: StatusName | undefined): EndgameGlyph =>
   status === 'mate'
     ? 'mate'
-    : status === 'resign'
-      ? 'resign'
-      : status === 'timeout'
-        ? 'abandoned'
-        : status === 'outoftime'
-          ? 'outoftime'
-          : 'unknown';
+    : status === 'stalemate'
+      ? 'stalemate'
+      : status === 'resign'
+        ? 'resign'
+        : status === 'timeout'
+          ? 'abandoned'
+          : status === 'outoftime'
+            ? 'outoftime'
+            : 'unknown';
 
 const drawGlyph = (status: StatusName | undefined): EndgameGlyph | undefined =>
   status === 'stalemate'

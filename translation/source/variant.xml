@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-  <string name="standard">Standard</string>
-  <string name="standardTitle">Standard rules of chess (FIDE)</string>
+  <string name="standard">Novixxia</string>
+  <string name="standardTitle">Novixxia rules</string>
   <string name="chess960">Chess960</string>
   <string name="chess960Title">The starting position of the home rank pieces is randomised.</string>
   <string name="kingOfTheHill">King of the Hill</string>

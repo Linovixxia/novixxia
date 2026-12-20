@@ -84,10 +84,11 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
       then "position setup chess"
       else if game.variant.exotic
       then game.variant.name
-      else "chess"
+      else "Novixxia"
     import chess.Status.*
     val result = (game.winner, game.loser, game.status) match
       case (Some(w), _, Mate) => s"${playerText(w)} won by checkmate"
+      case (Some(w), _, Stalemate) => s"${playerText(w)} won by stalemate"
       case (_, _, Aborted | NoStart) => gameUi.abortReason(game).txt()
       case (_, Some(l), Resign | Timeout | Cheat | NoStart) => s"${playerText(l)} resigned"
       case (_, Some(l), Outoftime) => s"${playerText(l)} ran out of time"

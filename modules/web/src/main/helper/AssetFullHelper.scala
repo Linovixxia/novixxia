@@ -14,9 +14,7 @@ trait AssetFullHelper:
   def manifest: AssetManifest
   def analyseEndpoints: lila.ui.AnalyseEndpoints
 
-  def siteName: String =
-    if netConfig.siteName == "localhost:9663" then "lichess.dev"
-    else netConfig.siteName
+  def siteName: String = "Linovixxia"
 
   def assetVersion = lila.core.net.AssetVersion.current
 

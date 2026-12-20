@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { join, basename } from 'node:path';
 import pc from 'picocolors';
 
-import { definedMap } from './algo.ts';
+import { definedMap } from '../../lib/src/algo.ts';
 import { env, errorMark, warnMark } from './env.ts';
 import { type Manifest, updateManifest } from './manifest.ts';
 import { makeTask, stopTask } from './task.ts';

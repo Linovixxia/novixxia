@@ -57,7 +57,14 @@ object GameDiff:
         byteArrayHandler.writeOpt(BinaryFormat.clockHistory.writeSide(x, y, z))
       }
 
-    if a.variant.standard then dTry(huffmanPgn, _.sans, writeBytes.compose(PgnStorage.Huffman.encode))
+    if a.variant.standard then
+      // Upgrade previously stored Huffman games atomically with the new board and moves.
+      unsetBuilder += (huffmanPgn -> bTrue)
+      setBuilder += oldPgn -> writeBytes(PgnStorage.OldBin.encode(b.sans)).get
+      setBuilder += binaryPieces -> writeBytes(BinaryFormat.piece.write(b.position.pieces)).get
+      setBuilder += positionHashes -> w.bytes(b.history.positionHashes.value)
+      setBuilder += unmovedRooks -> writeBytes(BinaryFormat.unmovedRooks.write(b.history.unmovedRooks)).get
+      setBuilder += castleLastMove -> CastleLastMove.castleLastMoveHandler.writeTry(makeCastleLastMove(b)).get
     else
       val f = PgnStorage.OldBin
       dTry(oldPgn, _.sans, writeBytes.compose(f.encode))

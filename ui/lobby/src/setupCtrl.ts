@@ -1,5 +1,3 @@
-import { INITIAL_FEN } from 'chessops/fen';
-
 import { type Prop, propWithEffect, toggle } from 'lib';
 import { debounce } from 'lib/async';
 import { variants } from 'lib/game/perf';
@@ -11,7 +9,10 @@ import * as xhr from 'lib/xhr';
 
 import type LobbyController from './ctrl';
 import type { ForceSetupOptions, GameMode, GameType, PoolMember, SetupStore } from './interfaces';
+import { variantsForGameType } from './options';
 import setupModal from './view/setup/modal';
+
+const INITIAL_FEN = 'nrkrqqbn/ppp2ppp/3pp3/8/8/3PP3/PPP2PPP/NBQQRKRN w - - 0 1';
 
 const getPerf = (variant: VariantKey, tc: TimeControl): Perf =>
   variant !== 'standard' && variant !== 'fromPosition' ? variant : tc.speed();
@@ -66,7 +67,11 @@ export default class SetupController {
   private readonly loadPropsFromStore = (forceOptions?: ForceSetupOptions) => {
     const storeProps = this.store[this.gameType!]();
     // Load props from the store, but override any store values with values found in forceOptions
-    this.variant = propWithEffect(forceOptions?.variant || storeProps.variant, this.onDropdownChange);
+    const requestedVariant = forceOptions?.variant || storeProps.variant;
+    this.variant = propWithEffect(
+      variantsForGameType(this.gameType!).includes(requestedVariant) ? requestedVariant : 'standard',
+      this.onDropdownChange,
+    );
     this.fen = this.propWithApply(forceOptions?.fen || storeProps.fen);
     const canChangeTimeMode = !!this.root.me || this.gameType !== 'hook';
     this.timeControl = timeControlFromStoredValues(

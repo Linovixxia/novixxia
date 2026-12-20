@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { chdir } from 'node:process';
 import pc from 'picocolors';
 
-import { definedUnique } from './algo.ts';
+import { definedUnique } from '../../lib/src/algo.ts';
 import { clean } from './clean.ts';
 import { env, errorMark } from './env.ts';
 import { esbuild, stopEsbuild } from './esbuild.ts';

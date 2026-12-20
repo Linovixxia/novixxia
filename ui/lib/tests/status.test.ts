@@ -42,7 +42,7 @@ describe('test insufficient material', () => {
     assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/8/4KB2 w - - 0 1'), true));
 
   test('KBB vs K (same color bishops)', () =>
-    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/6B1/4K2B w - - 0 1'), true));
+    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/6B1/4K2B w - - 0 1'), false));
 
   test('KB vs KB (same color bishops)', () =>
     assert.strictEqual(insufficientMaterial('standard', 'k7/8/1b6/8/8/8/1B6/K7 w - - 0 1'), true));
@@ -64,14 +64,14 @@ describe('should not be insufficient material', () => {
     ),
   );
 
-  test('pawn is never insufficient material', () =>
-    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7P/4K3 w - - 0 1'), false));
+  test('a lone pawn is insufficient material', () =>
+    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7P/4K3 w - - 0 1'), true));
 
-  test('rook is never insufficient material', () =>
-    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7R/4K3 w - - 0 1'), false));
+  test('a lone stomper is insufficient material', () =>
+    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7R/4K3 w - - 0 1'), true));
 
-  test('queen is never insufficient material', () =>
-    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7Q/4K3 w - - 0 1'), false));
+  test('a lone defender is insufficient material', () =>
+    assert.strictEqual(insufficientMaterial('standard', '4k3/8/8/8/8/8/7Q/4K3 w - - 0 1'), true));
 
   test('KBB vs K (diff color bishops)', () => {
     assert.strictEqual(insufficientMaterial('standard', '8/8/1B6/8/1KB5/8/2k5/8 b - - 100 103'), false);
@@ -79,10 +79,10 @@ describe('should not be insufficient material', () => {
   });
 
   test('KB vs KN', () =>
-    assert.strictEqual(insufficientMaterial('standard', 'kn6/8/8/8/8/8/8/KB6 w - - 0 1'), false));
+    assert.strictEqual(insufficientMaterial('standard', 'kn6/8/8/8/8/8/8/KB6 w - - 0 1'), true));
 
   test('KB vs KB (diff color bishops)', () =>
-    assert.strictEqual(insufficientMaterial('standard', 'k7/1b6/8/8/8/8/1B6/K7 w - - 0 1'), false));
+    assert.strictEqual(insufficientMaterial('standard', 'k7/1b6/8/8/8/8/1B6/K7 w - - 0 1'), true));
 });
 
 describe('knight rules', () => {
@@ -94,13 +94,15 @@ describe('knight rules', () => {
 });
 
 describe('scalachess fens from AutodrawTest.scala', () => {
-  each<[string]>([['5K2/8/8/1B6/8/k7/6b1/8 w - - 0 39']])('should detect insufficient material', fen => {
-    assert.strictEqual(insufficientMaterial('standard', fen), true);
-  });
+  each<[string]>([['5K2/8/8/1B6/8/k7/6b1/8 w - - 0 39'], ['7K/5k2/7P/6n1/8/8/8/8 b - - 0 40']])(
+    'should detect insufficient material',
+    fen => {
+      assert.strictEqual(insufficientMaterial('standard', fen), true);
+    },
+  );
 
   each<[string]>([
     ['1n2k1n1/8/8/8/8/8/8/4K3 w - - 0 1'],
-    ['7K/5k2/7P/6n1/8/8/8/8 b - - 0 40'],
     ['1b1b3K/8/5k1P/8/8/8/8/8 b - - 0 40'],
     ['b2b3K/8/5k1Q/8/8/8/8/8 b - -'],
     ['1b1b3K/8/5k1Q/8/8/8/8/8 b - -'],

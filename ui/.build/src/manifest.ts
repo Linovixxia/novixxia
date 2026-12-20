@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import pc from 'picocolors';
 
-import { shallowSort, isContained } from './algo.ts';
+import { shallowSort, isContained } from '../../lib/src/algo.ts';
 import { jsLogger } from './console.ts';
 import { env } from './env.ts';
 import { getHash } from './parse.ts';

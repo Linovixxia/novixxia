@@ -1,13 +1,11 @@
-<h1>
-  <a href="https://lichess.org">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lichess-org/files/refs/heads/lichess/Streamer%20Kit/lichesslogowhite.svg">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/lichess-org/files/refs/heads/lichess/Streamer%20Kit/lichesslogo.svg">
-      <img width="40" align="left" alt="Lichess logo" src="https://raw.githubusercontent.com/lichess-org/files/refs/heads/lichess/Streamer%20Kit/lichesslogo.svg">
-    </picture>
-    <span align="left">lichess.org<spn>
-  </a>
-</h1>
+> **Linovixxia is a work in progress.** It is a fork of [Lichess](https://github.com/lichess-org/lila)
+> for the Novixxia game: <https://github.com/Linovixxia/novixxia>. Core game rules are implemented,
+> but client-side analysis still uses chess rules and premoves are disabled. Computer play and
+> server analysis remain enabled and require a compatible Novixxia engine and worker configuration.
+
+# Linovixxia
+
+The following documentation describes the upstream Lichess project and its services.
 
 [![Crowdin](https://d322cqt584bo4o.cloudfront.net/lichess/localized.svg)](https://crowdin.com/project/lichess)
 [![Mastodon](https://img.shields.io/mastodon/follow/109298525492334687?domain=mastodon.online)](https://mastodon.online/@lichess)
@@ -33,7 +31,8 @@ The UI is available in more than [140 languages](https://crowdin.com/project/lic
 Lichess is written in [Scala 3](https://www.scala-lang.org/),
 and relies on [Liplay](https://github.com/lichess-org/liplay) (a modified [Play 2.8](https://www.playframework.com/) framework).
 [scalatags](https://com-lihaoyi.github.io/scalatags/) is used for templating.
-Pure chess logic is contained in the [scalachess](https://github.com/lichess-org/scalachess) submodule.
+The game logic is in the sibling `scalanovixxia` project, forked from
+[scalachess](https://github.com/lichess-org/scalachess).
 The server is fully asynchronous, making heavy use of Scala Futures and [Pekko streams](https://pekko.apache.org).
 WebSocket connections are handled by a [separate server](https://github.com/lichess-org/lila-ws) that communicates using [Redis](https://redis.io/).
 Lichess talks to [Stockfish](https://stockfishchess.org/) deployed in an [AI cluster](https://github.com/lichess-org/fishnet) of donated servers.
@@ -54,6 +53,24 @@ See [lichess.org/source](https://lichess.org/source) for a list of repositories.
 Use [GitHub issues](https://github.com/lichess-org/lila/issues) for bug reports and feature requests.
 
 ## Installation
+
+Publish the sibling `scalanovixxia` checkout locally before building this project, and republish
+it whenever its sources change:
+
+```
+cd ../scalanovixxia
+sbt publishLocal
+cd ../novixxia
+```
+
+For the frontend in WSL, use Node 24.20 or newer:
+
+```
+nvm use 24.20.0
+ui/build
+```
+
+If pnpm cannot start, the build retries with the pinned version through npm.
 
 ```
 ./lila.sh # thin wrapper around sbt

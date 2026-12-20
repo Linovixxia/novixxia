@@ -3,7 +3,7 @@ import fg from 'fast-glob';
 import fs from 'node:fs';
 import { join, basename } from 'node:path';
 
-import { zip } from './algo.ts';
+import { zip } from '../../lib/src/algo.ts';
 import { env } from './env.ts';
 import { type Manifest, updateManifest } from './manifest.ts';
 import { readable, isClose, getHash } from './parse.ts';

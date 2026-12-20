@@ -61,15 +61,24 @@ function kingMovesTo(s: number) {
   });
 }
 
-function knightMovesTo(s: number) {
-  return [s + 17, s + 15, s + 10, s + 6, s - 6, s - 10, s - 15, s - 17].filter(function (o) {
-    return o >= 0 && o < 64 && squareDist(s, o) <= 2;
-  });
-}
+const orthogonalStepsTo = (s: number) => kingMovesTo(s).filter(o => (o & 7) === (s & 7) || o >> 3 === s >> 3);
 
 const ROOK_DELTAS = [8, 1, -8, -1];
 const BISHOP_DELTAS = [9, -9, 7, -7];
-const QUEEN_DELTAS = [...ROOK_DELTAS, ...BISHOP_DELTAS];
+
+function defenderMovesTo(s: number, board: Board): number[] {
+  const file = s & 7;
+  const rank = s >> 3;
+  const steps = kingMovesTo(s).filter(o => (o & 7) !== file && o >> 3 !== rank);
+  if (board.pieces[s])
+    for (const dx of [-2, 2])
+      for (const dy of [-2, 2]) {
+        const x = file + dx;
+        const y = rank + dy;
+        if (x >= 0 && x < 8 && y >= 0 && y < 8) steps.push(x + y * 8);
+      }
+  return steps;
+}
 
 function slidingMovesTo(s: number, deltas: number[], board: Board): number[] {
   const result: number[] = [];
@@ -120,10 +129,10 @@ export function almostSanOf(board: Board, uci: string, legalUcis?: Set<Uci>): Al
   // disambiguate normal moves
   let candidates: number[] = [];
   if (pt === 'k') candidates = kingMovesTo(to);
-  else if (pt === 'n') candidates = knightMovesTo(to);
+  else if (pt === 'n') candidates = orthogonalStepsTo(to);
   else if (pt === 'r') candidates = slidingMovesTo(to, ROOK_DELTAS, board);
-  else if (pt === 'b') candidates = slidingMovesTo(to, BISHOP_DELTAS, board);
-  else if (pt === 'q') candidates = slidingMovesTo(to, QUEEN_DELTAS, board);
+  else if (pt === 'b') candidates = [...slidingMovesTo(to, BISHOP_DELTAS, board), ...orthogonalStepsTo(to)];
+  else if (pt === 'q') candidates = defenderMovesTo(to, board);
 
   let rank = false;
   let file = false;

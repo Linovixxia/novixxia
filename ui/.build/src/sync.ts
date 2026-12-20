@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { join, dirname } from 'node:path';
 import pc from 'picocolors';
 
-import { isEquivalent } from './algo.ts';
+import { isEquivalent } from '../../lib/src/algo.ts';
 import { env } from './env.ts';
 import { isGlob, isFolder, isClose } from './parse.ts';
 import { makeTask } from './task.ts';

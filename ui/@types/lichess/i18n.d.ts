@@ -1987,19 +1987,19 @@ interface I18n {
     announcePossibleCaptures: string;
     /** Announce possible moves for the selected piece. */
     announcePossibleMoves: string;
-    /** bishop */
+    /** circle */
     bishop: string;
-    /** black bishop */
+    /** black circle */
     blackBishop: string;
     /** black king */
     blackKing: string;
-    /** black knight */
+    /** black sailor */
     blackKnight: string;
     /** black pawn */
     blackPawn: string;
-    /** black queen */
+    /** black defender */
     blackQueen: string;
-    /** black rook */
+    /** black stomper */
     blackRook: string;
     /** Command list when the board has focus */
     boardCommandList: string;
@@ -2027,7 +2027,7 @@ interface I18n {
     invalidMove: string;
     /** king */
     king: string;
-    /** knight */
+    /** sailor */
     knight: string;
     /** Last move */
     lastMove: string;
@@ -2057,11 +2057,11 @@ interface I18n {
     premoveCancelled: string;
     /** Premove recorded: %s. Hit enter to cancel */
     premoveRecorded: I18nFormat;
-    /** To promote to anything else than a queen, use equals. For example a-8-equals-n promotes to a knight. */
+    /** Pawns always promote to a stomper. */
     promotion: string;
-    /** queen */
+    /** defender */
     queen: string;
-    /** rook */
+    /** stomper */
     rook: string;
     /** check */
     sanCheck: string;
@@ -2079,17 +2079,17 @@ interface I18n {
     sanSymbols: string;
     /** takes */
     sanTakes: string;
-    /** white bishop */
+    /** white circle */
     whiteBishop: string;
     /** white king */
     whiteKing: string;
-    /** white knight */
+    /** white sailor */
     whiteKnight: string;
     /** white pawn */
     whitePawn: string;
-    /** white queen */
+    /** white defender */
     whiteQueen: string;
-    /** white rook */
+    /** white stomper */
     whiteRook: string;
     /** Your clock */
     yourClock: string;
@@ -6699,9 +6699,9 @@ interface I18n {
     racingKings: string;
     /** Get your king to the other side of the board to win. */
     racingKingsTitle: string;
-    /** Standard */
+    /** Novixxia */
     standard: string;
-    /** Standard rules of chess (FIDE) */
+    /** Novixxia rules */
     standardTitle: string;
     /** Three-Check */
     threeCheck: string;

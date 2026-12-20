@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { relative, join, resolve } from 'node:path';
 import pc from 'picocolors';
 
-import { isEquivalent } from './algo.ts';
+import { isEquivalent } from '../../lib/src/algo.ts';
 import { env, type Package } from './env.ts';
 import { type Manifest, updateManifest } from './manifest.ts';
 import { isClose, getHash } from './parse.ts';

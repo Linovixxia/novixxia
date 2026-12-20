@@ -1,6 +1,6 @@
 package lila.tournament
 
-import chess.{ IntRating, StartingPosition }
+import chess.IntRating
 
 import java.time.DayOfWeek.*
 import java.time.Month.*
@@ -81,12 +81,6 @@ private object TournamentScheduler:
     def orNextWeek(date: LocalDateTime) = if date.isBefore(rightNow) then date.plusWeeks(1) else date
     def orNextYear(date: LocalDateTime) = if date.isBefore(rightNow) then date.plusYears(1) else date
     def orNextYearDate(date: LocalDate) = if date.isBefore(today) then date.plusYears(1) else date
-
-    val isHalloween = today.getDayOfMonth == 31 && today.getMonth == OCTOBER
-
-    def openingAt(offset: Int): StartingPosition =
-      val positions = StartingPosition.featurable
-      positions((today.getDayOfYear + offset) % positions.size)
 
     val farFuture = today.plusMonths(7).atStartOfDay
 
@@ -287,38 +281,7 @@ Thank you all, you rock!""".some,
           Schedule(Eastern, SuperBlitz, Standard, none, date.pipe(orTomorrow)).plan,
         at(today, 6).pipe: date =>
           Schedule(Eastern, Blitz, Standard, none, date.pipe(orTomorrow)).plan
-      ), {
-        {
-          for
-            halloween <- StartingPosition.presets.halloween
-            frankenstein <- StartingPosition.presets.frankenstein
-            if isHalloween // replace more thematic tournaments on halloween
-          yield List(
-            1 -> halloween,
-            5 -> frankenstein,
-            9 -> halloween,
-            13 -> frankenstein,
-            17 -> halloween,
-            21 -> frankenstein
-          )
-        } |
-          List( // random opening replaces hourly 3 times a day
-            3 -> openingAt(offset = 2),
-            11 -> openingAt(offset = 1),
-            19 -> openingAt(offset = 0)
-          )
-      }.flatMap: (hour, opening) =>
-        List(
-          atOption(today, hour).map: date =>
-            Schedule(Hourly, Bullet, Standard, opening.fen.some, date.pipe(orTomorrow)).plan,
-          atOption(today, hour + 1).map: date =>
-            Schedule(Hourly, SuperBlitz, Standard, opening.fen.some, date.pipe(orTomorrow)).plan,
-          atOption(today, hour + 2).map: date =>
-            Schedule(Hourly, Blitz, Standard, opening.fen.some, date.pipe(orTomorrow)).plan,
-          (hour < 21).so(atOption(today, hour + 3)).map { date =>
-            Schedule(Hourly, Rapid, Standard, opening.fen.some, date.pipe(orTomorrow)).plan
-          }
-        ).flatten,
+      ),
       // hourly standard tournaments!
       (-1 to 6).toList
         .flatMap { hourDelta =>
@@ -475,7 +438,7 @@ Thank you all, you rock!""".some,
           Schedule(Hourly, speed, variant, none, when.plusMinutes(30))
         schedule <- first :: second.toList
       yield schedule.plan
-    ).flatten.filter(_.schedule.at.isAfter(rightNow))
+    ).flatten.filter(p => p.schedule.variant.standard && p.schedule.position.isEmpty && p.schedule.at.isAfter(rightNow))
 
   private def atTopOfHour(rightNow: LocalDateTime, hourDelta: Int): LocalDateTime =
     val withHours = rightNow.plusHours(hourDelta)
@@ -497,14 +460,3 @@ Thank you all, you rock!""".some,
     */
   private def at(day: LocalDate, hour: ValidHour): LocalDateTime =
     LocalDateTime.of(day, LocalTime.of(hour, 0))
-
-  /** Get a [[LocalDateTime]].
-    *
-    * Returns None exactly when hour is outside 0-23 or if minutes is outside 0-59.
-    */
-  private def atOption(day: LocalDate, hour: Int, minute: Int = 0): Option[LocalDateTime] =
-    try LocalDateTime.of(day, LocalTime.of(hour, minute)).some
-    catch
-      case e: Exception =>
-        logger.error(s"Failed to schedule due to invalid time '$hour:$minute'", e)
-        None

@@ -45,6 +45,7 @@ describe('promotion control', () => {
       () => {
         redraws++;
       },
+      () => 'chess960',
     );
 
     assert.equal(
@@ -70,6 +71,7 @@ describe('promotion control', () => {
       f => f(ground),
       () => {},
       () => {},
+      () => 'chess960',
     );
 
     assert.equal(
@@ -100,6 +102,7 @@ describe('promotion control', () => {
         cancels++;
       },
       () => {},
+      () => 'chess960',
     );
 
     assert.equal(ctrl.start('e7', 'e8', { submit: () => assert.fail('promotion should not submit') }), true);
@@ -119,6 +122,7 @@ describe('promotion control', () => {
         cancels++;
       },
       () => {},
+      () => 'chess960',
     );
 
     assert.equal(ctrl.start('e7', 'e8', { submit: () => assert.fail('promotion should not submit') }), true);
@@ -128,5 +132,23 @@ describe('promotion control', () => {
     assert.equal(ctrl.dismiss(), false);
     assert.equal(cancels, 0);
     assert.equal(autoShapes().length, 0);
+  });
+
+  test('Novixxia promotions automatically become stompers', () => {
+    for (const variant of ['standard', 'fromPosition'] as const) {
+      const { ground } = makeGround([['e8', { color: 'white', role: 'pawn' }]]);
+      const moves: Array<[Key, Key, Role]> = [];
+      const ctrl = new PromotionCtrl(
+        f => f(ground),
+        () => {},
+        () => {},
+        () => variant,
+      );
+
+      assert.equal(ctrl.start('e7', 'e8', { submit: (...move) => moves.push(move) }), true);
+      assert.deepEqual(moves, [['e7', 'e8', 'rook']]);
+      assert.equal(ground.state.pieces.get('e8')?.role, 'rook');
+      assert.equal(ctrl.view(), undefined);
+    }
   });
 });

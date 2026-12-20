@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" style="color-scheme:light only" width="45" height="45" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#ececec" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="132" height="132">
+<path d="M0 0 C30.69 0 61.38 0 93 0 C93 38.94 93 77.88 93 118 C62.31 118 31.62 118 0 118 C0 79.06 0 40.12 0 0 Z " fill="#808080" transform="translate(19,6)"/>
+<path d="M0 0 C30.69 0 61.38 0 93 0 C93 38.94 93 77.88 93 118 C62.31 118 31.62 118 0 118 C0 79.06 0 40.12 0 0 Z M7 7 C7 41.32 7 75.64 7 111 C33.07 111 59.14 111 86 111 C86 76.68 86 42.36 86 7 C59.93 7 33.86 7 7 7 Z " fill="#F7F7F7" transform="translate(19,6)"/>
+</svg>

@@ -147,8 +147,7 @@ object TournamentForm:
     options(waitMinutes, trans.site.nbMinutes.pluralSameTxt(_))
   val waitMinuteDefault = 5
 
-  val validVariants =
-    List(Standard, Chess960, KingOfTheHill, ThreeCheck, Antichess, Atomic, Horde, RacingKings, Crazyhouse)
+  val validVariants = List(Standard)
 
   def guessVariant(from: String): Option[Variant] =
     validVariants.find: v =>

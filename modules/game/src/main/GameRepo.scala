@@ -199,7 +199,9 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
     coll.update.one(bid(pov.gameId), setBoolOrUnset(field, blindfold)).void
 
   def update(progress: Progress): Funit =
-    saveDiff(progress.origin.id, GameDiff(progress.origin, progress.game))
+    scala.concurrent.Future
+      .fromTry(scala.util.Try(GameDiff(progress.origin, progress.game)))
+      .flatMap(saveDiff(progress.origin.id, _))
 
   private def saveDiff(gameId: GameId, diff: GameDiff.Diff): Funit =
     diff match

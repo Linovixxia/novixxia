@@ -13,6 +13,7 @@ object StatusText:
       case Mate => s"${winner(win)} wins by checkmate."
       case Resign => s"${loser(win)} resigns."
       case UnknownFinish if win.isDefined => s"${winner(win)} wins."
+      case Stalemate if win.isDefined => s"${winner(win)} wins by stalemate."
       case Stalemate => "Draw by stalemate."
       case Timeout if win.isDefined => s"${loser(win)} left the game."
       case Timeout | Draw => "The game is a draw."

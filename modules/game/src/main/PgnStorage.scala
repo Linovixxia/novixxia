@@ -48,6 +48,24 @@ private object PgnStorage:
           halfMoveClock = HalfMoveClock(decoded.halfMoveClock)
         )
 
+    def decodeNovixxia(bytes: ByteArray, plies: Ply, id: GameId): Decoded =
+      val sans = decode(bytes, plies, id).sans
+      val game = sans.foldLeft(chess.Game(chess.variant.Standard)): (game, san) =>
+        game.play(san).fold(
+          err => throw IllegalStateException(s"Cannot replay stored game $id: $err"),
+          _.next
+        )
+      val history = game.position.history
+      Decoded(
+        sans = sans,
+        board = game.position.board,
+        positionHashes = history.positionHashes,
+        unmovedRooks = history.unmovedRooks,
+        lastMove = history.lastMove,
+        castles = history.castles,
+        halfMoveClock = history.halfMoveClock
+      )
+
     private def chessBoard(b: JavaBoard): Board =
       Board(
         occupied = Bitboard(b.occupied),

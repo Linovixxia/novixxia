@@ -182,5 +182,6 @@ final private class MovePlayer(
     game.status match
       case Status.Mate => finisher.other(game, _.Mate, game.position.winner)
       case Status.VariantEnd => finisher.other(game, _.VariantEnd, game.position.winner)
-      case status @ (Status.Stalemate | Status.Draw) => finisher.other(game, _ => status, None)
+      case Status.Stalemate => finisher.other(game, _.Stalemate, game.position.winner)
+      case Status.Draw => finisher.other(game, _.Draw, None)
       case _ => fuccess(Nil)

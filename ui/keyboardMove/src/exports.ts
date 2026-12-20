@@ -113,6 +113,7 @@ export function ctrl(root: KeyboardMoveRootCtrl): KeyboardMove {
       const role = charToRole(piece);
       const variant = root.data.game.variant.key;
       if (!role || role === 'pawn' || (role === 'king' && variant !== 'antichess')) return;
+      if ((variant === 'standard' || variant === 'fromPosition') && role !== 'rook') return;
       cg.cancelMove();
       promote(cg, dest, role);
       root.pluginMove(orig, dest, role);

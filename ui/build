@@ -13,6 +13,17 @@ fi
 
 cd "$BUILD_DIR"
 
+if ! pnpm --version >/dev/null; then
+  if [ "${LINOVIXXIA_PNPM_FALLBACK:-}" = 1 ]; then
+    echo "Unable to run pnpm, including through npm." >&2
+    exit 1
+  fi
+  echo "pnpm is unavailable; trying the version pinned in package.json via npm." >&2
+  export LINOVIXXIA_PNPM_FALLBACK=1
+  PNPM_PACKAGE=$(node -p "require('./package.json').packageManager")
+  exec npm exec --yes --package="$PNPM_PACKAGE" -- "$BUILD_DIR/../build" "$@"
+fi
+
 if ! yes | pnpm install >/dev/null 2>&1; then
   pnpm install --loglevel debug
   exit $?

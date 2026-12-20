@@ -21,6 +21,10 @@ test('draw glyphs show for a side without a king', () => {
   assert.deepStrictEqual(origs('4k3/8/8/8/8/8/PPPPPPPP/8 w - - 0 1', undefined, 'stalemate'), ['a2', 'e8']);
 });
 
+test('stalemate win shows a glyph only for the losing side', () => {
+  assert.deepStrictEqual(origs('7k/8/8/8/8/1r6/2r5/K7 w - - 0 1', 'black', 'stalemate'), ['a1']);
+});
+
 test('no glyph for a side without pieces', () => {
   assert.deepStrictEqual(origs('8/8/8/8/8/8/8/6N1 b - - 0 28', 'white', 'variantEnd'), []);
 });

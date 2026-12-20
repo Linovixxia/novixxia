@@ -114,7 +114,9 @@ object BSONHandlers:
       val blackPlayer = Player.from(light, Color.black, playerIds, r.getD[Bdoc](F.blackPlayer))
 
       val decoded = r.bytesO(F.huffmanPgn) match
-        case Some(huffPgn) => PgnStorage.Huffman.decode(huffPgn, playedPlies, light.id)
+        case Some(huffPgn) =>
+          if light.variant.standard then PgnStorage.Huffman.decodeNovixxia(huffPgn, playedPlies, light.id)
+          else PgnStorage.Huffman.decode(huffPgn, playedPlies, light.id)
         case None =>
           val clm = r.get[CastleLastMove](F.castleLastMove)
           val sans = PgnStorage.OldBin.decode(r.bytesD(F.oldPgn), playedPlies)
@@ -241,19 +243,16 @@ object BSONHandlers:
         F.rules -> o.metadata.nonEmptyRules,
         F.abortedBy -> o.abortedBy
       ) ++ {
-        if o.variant.standard then
-          bdoc(F.huffmanPgn -> PgnStorage.Huffman.encode(o.sans.take(maxPlies.value)))
-        else
-          val f = PgnStorage.OldBin
-          bdoc(
-            F.oldPgn -> f.encode(o.sans.take(maxPlies.value)),
-            F.binaryPieces -> BinaryFormat.piece.write(o.position.pieces),
-            F.positionHashes -> o.history.positionHashes.value,
-            F.unmovedRooks -> o.history.unmovedRooks,
-            F.castleLastMove -> CastleLastMove(castles = o.history.castles, lastMove = o.history.lastMove),
-            F.checkCount -> o.history.checkCount.nonEmpty.option(o.history.checkCount),
-            F.crazyData -> o.position.crazyData
-          )
+        val f = PgnStorage.OldBin
+        bdoc(
+          F.oldPgn -> f.encode(o.sans.take(maxPlies.value)),
+          F.binaryPieces -> BinaryFormat.piece.write(o.position.pieces),
+          F.positionHashes -> o.history.positionHashes.value,
+          F.unmovedRooks -> o.history.unmovedRooks,
+          F.castleLastMove -> CastleLastMove(castles = o.history.castles, lastMove = o.history.lastMove),
+          F.checkCount -> o.history.checkCount.nonEmpty.option(o.history.checkCount),
+          F.crazyData -> o.position.crazyData
+        )
       }
     val emptyCheckCount = CheckCount(0, 0)
 

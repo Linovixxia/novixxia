@@ -71,7 +71,7 @@ export function makeConfig(ctrl: RoundController): CgConfig {
       duration: data.pref.animationDuration,
     },
     premovable: {
-      enabled: data.pref.enablePremove,
+      enabled: false,
       showDests: data.pref.destination && !ctrl.blindfold(),
       events: {
         set: hooks.onPremove,

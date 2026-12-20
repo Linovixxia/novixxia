@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { join, relative, basename } from 'node:path';
 import pc from 'picocolors';
 
-import { randomToken, definedUnique } from './algo.ts';
+import { randomToken, definedUnique } from '../../lib/src/algo.ts';
 import { type Context, type Package, env, errorMark } from './env.ts';
 import { glob, isFolder, subfolders, isClose } from './parse.ts';
 

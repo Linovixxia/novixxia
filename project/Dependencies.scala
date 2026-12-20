@@ -42,8 +42,7 @@ object Dependencies:
 
   object chess:
     val version = "18.1.1"
-    val org = "com.github.lichess-org.scalachess"
-    // val org = "org.lichess" // for publishLocal
+    val org = "org.linovixxia.scalanovixxia"
     val core = org %% "scalachess" % version
     val testKit = org %% "scalachess-test-kit" % version % Test
     val playJson = org %% "scalachess-play-json" % version

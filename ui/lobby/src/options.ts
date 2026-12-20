@@ -1,9 +1,7 @@
-import { variants } from 'lib/game/perf';
-
 import type { GameMode, GameType } from './interfaces';
 
 export const variantsForGameType = (gameType: GameType): VariantKey[] =>
-  gameType === 'hook' ? variants.filter(key => key !== 'fromPosition') : variants;
+  gameType === 'hook' ? ['standard'] : ['standard', 'fromPosition'];
 
 export const variantsWhereWhiteIsBetter: VariantKey[] = [
   'antichess',

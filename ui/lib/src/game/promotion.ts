@@ -47,6 +47,11 @@ export class PromotionCtrl {
         ((dest[1] === '8' && g.state.turnColor === 'black') ||
           (dest[1] === '1' && g.state.turnColor === 'white'))
       ) {
+        if (this.variant() === 'standard' || this.variant() === 'fromPosition') {
+          if (premovePiece) this.setPrePromotion(dest, 'rook');
+          else this.doPromote({ orig, dest, hooks }, 'rook');
+          return true;
+        }
         if (
           this.variant() === 'atomic' &&
           (premovePiece ? g.state.pieces.get(dest)?.color === opposite(premovePiece.color) : !!meta?.captured)
