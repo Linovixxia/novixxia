@@ -14,7 +14,7 @@ object userId:
       def noGhost: Boolean = !isGhost
       def userStr: UserStr = id
     given UserIdOf[UserId] = _.value
-    val lichess: UserId = "lichess"
+    val lichess: UserId = "novixxia"
     val lichessAsMe: MyId = lichess.into(MyId)
     val ghost: UserId = "ghost"
     val explorer: UserId = "openingexplorer"
