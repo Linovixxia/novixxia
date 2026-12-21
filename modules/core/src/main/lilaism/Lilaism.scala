@@ -2,6 +2,8 @@ package lila.core.lilaism
 
 object Lilaism extends LilaLibraryExtensions:
 
+  // Forward exports from Core rather than inheriting their initialization.
+  export Core.{ given, * }
   export chess.Color
   export lila.core.id.{
     GameId,

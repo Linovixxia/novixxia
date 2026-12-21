@@ -9,3 +9,6 @@ class LilaismInitializationTest extends munit.FunSuite:
     assertEquals(lilaism.fuFalse.value.get.get, false)
     assert(lilaism.Future ne null)
     assert(lilaism.Promise ne null)
+    assert(lilaism.Duration ne null)
+    assert(lilaism.Show ne null)
+    assert(lilaism.NonEmptyList ne null)

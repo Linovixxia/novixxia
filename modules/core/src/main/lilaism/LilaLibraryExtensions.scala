@@ -9,7 +9,10 @@ import scala.collection.BuildFrom
 import scala.concurrent.{ ExecutionContext as EC, Future }
 import scala.util.Try
 
-trait LilaLibraryExtensions extends CoreExports:
+trait LilaLibraryExtensions:
+
+  // Avoid relying on inherited export initialization during incremental compilation.
+  import Core.{ given, * }
 
   export scalalib.future.extensions.*
   export scalalib.future.given_Zero_Future
