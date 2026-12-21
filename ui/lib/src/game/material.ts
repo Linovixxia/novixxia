@@ -34,10 +34,10 @@ export function getMaterialDiff(chess: FEN | Board): MaterialDiff {
 
 export function getScore(diff: MaterialDiff): number {
   return (
-    (diff.white.queen - diff.black.queen) * 9 +
+    (diff.white.queen - diff.black.queen) * 3 +
     (diff.white.rook - diff.black.rook) * 5 +
-    (diff.white.bishop - diff.black.bishop) * 3 +
-    (diff.white.knight - diff.black.knight) * 3 +
+    (diff.white.bishop - diff.black.bishop) * 5 +
+    (diff.white.knight - diff.black.knight) * 2 +
     (diff.white.pawn - diff.black.pawn)
   );
 }

@@ -39,6 +39,7 @@ dist/
 node_modules/
 ui/lib/css/theme/gen/*.scss
 ui/.build/build
+conf/base.conf
 ui/voice/crowdv
 ui/**/tsconfig.tsbuildinfo
 hs_*.log
