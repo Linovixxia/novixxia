@@ -208,7 +208,13 @@ export function compute(ctrl: AnalyseCtrl): DrawShape[] {
     };
 
     if (ctrl.motifEnabled()) {
-      const motifs = ctrl.motif.detect(ctrl.node.fen, board, epSquare, castlingRights);
+      const motifs = ctrl.motif.detect(
+        ctrl.node.fen,
+        board,
+        epSquare,
+        castlingRights,
+        ctrl.data.game.variant.key,
+      );
       motifs.pins.forEach(p => addAnalysis(makeSquare(p.pinned), 'pin'));
       motifs.undefended.forEach(u => addAnalysis(makeSquare(u.square), 'undefended'));
       motifs.checkable.forEach(s => addAnalysis(makeSquare(s.king), 'checkable'));

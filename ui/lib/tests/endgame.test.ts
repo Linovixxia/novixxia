@@ -23,6 +23,21 @@ test('draw glyphs show for a side without a king', () => {
 
 test('stalemate win shows a glyph only for the losing side', () => {
   assert.deepStrictEqual(origs('7k/8/8/8/8/1r6/2r5/K7 w - - 0 1', 'black', 'stalemate'), ['a1']);
+  const fen = '7k/8/8/8/8/1r6/2r5/K7 w - - 0 1';
+  assert.deepStrictEqual(
+    endgameShapesForNode(
+      {
+        fen,
+        outcome: () => ({ winner: 'black' }),
+        check: () => false,
+        dests: () => new Map(),
+        drops: () => [],
+      },
+      undefined,
+      'started',
+    ).map(shape => shape.orig),
+    ['a1'],
+  );
 });
 
 test('no glyph for a side without pieces', () => {

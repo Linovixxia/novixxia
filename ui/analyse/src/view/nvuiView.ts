@@ -1,6 +1,6 @@
 import { Chessground as makeChessground } from '@lichess-org/chessground';
 import { COLORS } from 'chessops';
-import { lichessRules } from 'chessops/compat';
+import { linovixxiaRules as lichessRules } from 'chessops/compat';
 import { parseFen } from 'chessops/fen';
 import { makeSan } from 'chessops/san';
 import { charToRole, opposite, parseUci } from 'chessops/util';

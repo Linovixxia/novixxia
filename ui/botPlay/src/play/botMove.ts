@@ -1,5 +1,5 @@
 import { type Chess, makeUci, type Move, parseUci } from 'chessops';
-import { INITIAL_FEN } from 'chessops/fen';
+import { NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
 import { parseSan } from 'chessops/san';
 
 import type { MoveArgs, MoveSource } from 'lib/bot/types';

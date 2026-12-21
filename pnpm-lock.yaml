@@ -163,6 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  chessops: link:../chessops
   fast-uri: ^3.1.7
   undici: ^8.10.2
 
@@ -195,8 +196,8 @@ importers:
         specifier: github:lichess-org/ab-stub
         version: https://codeload.github.com/lichess-org/ab-stub/tar.gz/e391b56a82b7c71e7663082a797f6fc21b18776d
       chessops:
-        specifier: ^0.15.1
-        version: 0.15.1
+        specifier: link:../chessops
+        version: link:../chessops
       jsdom:
         specifier: ^30.1.2
         version: 30.1.2
@@ -1421,9 +1422,6 @@ packages:
     resolution: {integrity: sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==}
     engines: {node: '>=20.18.1'}
 
-  chessops@0.15.1:
-    resolution: {integrity: sha512-hQDwv90AFkrPEsRJBebh3ZE+xDga25TCCv4lavNT2plZmd33UKNFYaZsE+7rafMbnBRrDEWUVsSYFqY3qCIGZw==}
-
   cliui@6.0.0:
     resolution: {integrity: sha512-t6wbgtoCXvAzst7QgXxJYqPt0usEfbgQdftEPbLL/cvv6HPE5VgvqCuAIDR0NgU52ds6rFwqrgakNLrHEjCbrQ==}
 
@@ -2399,7 +2397,7 @@ snapshots:
   '@lichess-org/pgn-viewer@2.7.3':
     dependencies:
       '@lichess-org/chessground': 10.5.0
-      chessops: 0.15.1
+      chessops: link:../chessops
       snabbdom: 3.5.1
 
   '@lichess-org/stockfish-web@0.6.1': {}
@@ -2764,10 +2762,6 @@ snapshots:
       parse5-parser-stream: 7.1.2
       undici: 8.14.1
       whatwg-mimetype: 4.0.0
-
-  chessops@0.15.1:
-    dependencies:
-      '@badrap/result': 0.3.1
 
   cliui@6.0.0:
     dependencies:

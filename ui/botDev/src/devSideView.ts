@@ -274,14 +274,14 @@ function fen(): VNode {
     key: boardFen,
     attrs: {
       type: 'text',
-      value: boardFen === co.fen.INITIAL_FEN ? '' : boardFen,
+      value: boardFen === co.NOVIXXIA_INITIAL_FEN ? '' : boardFen,
       spellcheck: 'false',
-      placeholder: co.fen.INITIAL_FEN,
+      placeholder: co.NOVIXXIA_INITIAL_FEN,
     },
     hook: bind('input', e => {
-      let fen = co.fen.INITIAL_FEN;
+      let fen = co.NOVIXXIA_INITIAL_FEN;
       const el = e.target as HTMLInputElement;
-      if (!el.value || co.fen.parseFen(el.value).isOk) fen = el.value || co.fen.INITIAL_FEN;
+      if (!el.value || co.fen.parseFen(el.value).isOk) fen = el.value || co.NOVIXXIA_INITIAL_FEN;
       else {
         el.classList.add('invalid');
         return;

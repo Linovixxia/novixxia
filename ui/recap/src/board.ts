@@ -1,4 +1,4 @@
-import { Chess } from 'chessops/chess';
+import { Novixxia as Chess } from 'chessops/novixxia';
 import { parseSan } from 'chessops/san';
 import type { Piece } from 'chessops/types';
 import { kingCastlesTo, rookCastlesTo, roleToChar, squareFile, squareRank } from 'chessops/util';

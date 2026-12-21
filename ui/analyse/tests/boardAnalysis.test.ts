@@ -20,6 +20,21 @@ function runAnalysis(fen: string): string[] {
   return [...pins, ...undefended, ...checkable, ...trapped].sort();
 }
 
+test('Novixxia motifs use sailor and jumping defender attacks', () => {
+  const sailor = parseFen('7k/8/8/3r4/3N4/8/8/K7 w - - 0 1').unwrap().board;
+  assert.ok(detectUndefended(sailor, undefined, true).some(u => makeSquare(u.square) === 'd5'));
+  const orthodoxKnight = parseFen('7k/8/8/8/3r4/1N6/8/K7 w - - 0 1').unwrap().board;
+  assert.ok(!detectUndefended(orthodoxKnight, undefined, true).some(u => makeSquare(u.square) === 'd4'));
+  const defender = parseFen('7k/8/5r2/4p3/3Q4/8/8/K7 w - - 0 1').unwrap().board;
+  assert.ok(detectUndefended(defender, undefined, true).some(u => makeSquare(u.square) === 'f6'));
+  const checkable = parseFen('5N1k/8/8/8/8/8/8/K7 w - - 0 1').unwrap();
+  assert.ok(
+    detectCheckable(checkable.board, undefined, checkable.castlingRights, true).some(
+      c => makeSquare(c.king) === 'h8',
+    ),
+  );
+});
+
 test('Pin: Absolute', () => {
   const fen = '4k3/4n3/8/8/8/4R3/8/K7 w - - 0 1';
   const expected = ['e8:checkable', 'e7:pin'].sort();

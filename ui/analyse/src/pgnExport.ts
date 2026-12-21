@@ -1,4 +1,4 @@
-import { INITIAL_FEN } from 'chessops/fen';
+import { NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
 import { h } from 'snabbdom';
 
 import { fixCrazySan, plyToTurn } from 'lib/game/chess';
@@ -15,11 +15,16 @@ interface PgnNode {
 }
 
 function renderPgnTags(game: Game, headers?: Map<string, string>): string {
-  if (headers)
-    return [...headers].map(([name, value]) => `[${name} ${JSON.stringify(value)}]`).join('\n') + '\n\n';
+  const novixxia = game.variant.key === 'standard' || game.variant.key === 'fromPosition';
+  if (headers) {
+    const tags = new Map(headers);
+    if (novixxia) tags.set('Variant', 'Novixxia');
+    return [...tags].map(([name, value]) => `[${name} ${JSON.stringify(value)}]`).join('\n') + '\n\n';
+  }
   let txt = '';
   const tags: Array<[string, string]> = [];
-  if (game.variant.key !== 'standard') tags.push(['Variant', game.variant.name]);
+  if (novixxia) tags.push(['Variant', 'Novixxia']);
+  else tags.push(['Variant', game.variant.name]);
   if (game.initialFen && game.initialFen !== INITIAL_FEN) tags.push(['FEN', game.initialFen]);
   if (tags.length) txt = tags.map(t => '[' + t[0] + ' "' + t[1] + '"]').join('\n') + '\n\n';
   return txt;

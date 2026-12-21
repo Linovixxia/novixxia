@@ -1,6 +1,8 @@
 import Lpv from '@lichess-org/pgn-viewer';
 import type { Opts } from '@lichess-org/pgn-viewer/interfaces';
 
+import { novixxiaPgn } from 'lib/game/novixxiaPgn';
+
 interface OptsWithI18n extends Opts {
   i18n: any;
   gamebook?: {
@@ -26,7 +28,7 @@ export function initModule(opts: Partial<OptsWithI18n>) {
           showMoves: 'auto',
         }),
     ...opts,
-    pgn: elem.innerHTML,
+    pgn: novixxiaPgn(elem.innerHTML),
     translate: key => opts.i18n?.[key],
   });
   if (opts.gamebook) {

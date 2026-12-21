@@ -1,10 +1,9 @@
 // no side effects allowed due to re-export by index.ts
 
-import { isStandardMaterial } from 'chessops/chess';
-import { lichessRules } from 'chessops/compat';
+import { lichessRules, linovixxiaRules } from 'chessops/compat';
 import { parseFen } from 'chessops/fen';
 import { type Rules } from 'chessops/types';
-import { setupPosition } from 'chessops/variant';
+import { isStandardMaterial, setupPosition } from 'chessops/variant';
 
 import { clamp } from '@/algo';
 import { throttleWithFlush } from '@/async';
@@ -114,7 +113,7 @@ export class CevalCtrl {
     this.reset();
     this.rules = lichessRules(this.opts.variant.key);
     const pos = this.opts.initialFen
-      ? parseFen(this.opts.initialFen).chain(x => setupPosition(this.rules, x))
+      ? parseFen(this.opts.initialFen).chain(x => setupPosition(linovixxiaRules(this.opts.variant.key), x))
       : undefined;
     this.nonStandardMaterial =
       this.rules === 'chess' &&

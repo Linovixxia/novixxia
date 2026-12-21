@@ -1,7 +1,8 @@
 import { Result } from '@badrap/result';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import { uciToMove } from '@lichess-org/chessground/util';
-import { Chess, normalizeMove } from 'chessops/chess';
+import { normalizeMove } from 'chessops/chess';
+import { Novixxia as Chess } from 'chessops/novixxia';
 import { chessgroundDests } from 'chessops/compat';
 import { parseFen, makeFen } from 'chessops/fen';
 import { makeSanAndPlay } from 'chessops/san';

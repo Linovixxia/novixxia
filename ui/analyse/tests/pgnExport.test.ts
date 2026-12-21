@@ -46,7 +46,9 @@ function nodeList(root: TreeNode, path: TreePath): TreeNode[] {
 describe('renderNodesPgn', () => {
   const root = makeTree();
   const render = (path: TreePath, includeSubVariations: boolean) =>
-    renderNodesPgn(game, nodeList(root, path), includeSubVariations).trim();
+    renderNodesPgn(game, nodeList(root, path), includeSubVariations)
+      .trim()
+      .replace('[Variant "Novixxia"]\n\n', '');
 
   test('renders the main line without variations', () => {
     assert.equal(render('e4e5', false), '1. e4 e5 2. Nf3 Nc6');
@@ -74,6 +76,7 @@ describe('renderNodesPgn', () => {
   });
 
   test('renders the game tags', () => {
+    assert.match(renderNodesPgn(game, nodeList(root, 'e4'), false), /^\[Variant "Novixxia"\]/);
     const crazyhouse = { variant: { key: 'crazyhouse', name: 'Crazyhouse' } } as Game;
     assert.equal(
       renderNodesPgn(crazyhouse, nodeList(root, 'e4'), false).trim(),
@@ -89,7 +92,7 @@ describe('renderNodesPgn', () => {
     test('numbers the first move when the path contributes none', () => {
       assert.equal(
         renderNodesPgn(fromFen, nodeList(blackFirst, ''), false).trim(),
-        `[FEN "${fen}"]\n\n1... e5 2. Nf3`,
+        `[Variant "Novixxia"]\n[FEN "${fen}"]\n\n1... e5 2. Nf3`,
       );
     });
 
@@ -102,7 +105,9 @@ describe('renderNodesPgn', () => {
   describe('forced variations', () => {
     const forcedRoot = makeForcedTree();
     const renderForced = (path: TreePath, includeSubVariations: boolean) =>
-      renderNodesPgn(game, nodeList(forcedRoot, path), includeSubVariations).trim();
+      renderNodesPgn(game, nodeList(forcedRoot, path), includeSubVariations)
+        .trim()
+        .replace('[Variant "Novixxia"]\n\n', '');
 
     test('the main line stops before a forced variation', () => {
       assert.equal(renderForced('e4', false), '1. e4 e5');

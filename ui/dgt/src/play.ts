@@ -1,7 +1,8 @@
-import { defaultSetup, fen, makeUci, parseUci } from 'chessops';
-import { Chess, normalizeMove, castlingSide } from 'chessops/chess';
+import { fen, makeUci, parseUci } from 'chessops';
+import { normalizeMove, castlingSide } from 'chessops/chess';
+import { Novixxia as Chess, NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
 import { board } from 'chessops/debug';
-import { INITIAL_FEN, makeFen, parseFen } from 'chessops/fen';
+import { makeFen, parseFen } from 'chessops/fen';
 import { makeSan, parseSan } from 'chessops/san';
 import type { NormalMove } from 'chessops/types';
 
@@ -1189,7 +1190,7 @@ export default function (token: string): void {
   }
 
   function startingPosition(): Chess {
-    return Chess.fromSetup(defaultSetup()).unwrap();
+    return Chess.default();
   }
 
   /**

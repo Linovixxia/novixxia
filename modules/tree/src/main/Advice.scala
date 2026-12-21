@@ -43,9 +43,9 @@ private[tree] case class CpAdvice(
 private[tree] object CpAdvice:
 
   private val winningChanceJudgements = List(
-    .3 -> Advice.Judgement.Blunder,
-    .2 -> Advice.Judgement.Mistake,
-    .1 -> Advice.Judgement.Inaccuracy
+    .5 -> Advice.Judgement.Blunder,
+    .3 -> Advice.Judgement.Mistake,
+    .2 -> Advice.Judgement.Inaccuracy
   )
 
   def apply(prev: Info, info: Info): Option[CpAdvice] =
@@ -97,11 +97,11 @@ private[tree] object MateAdvice:
       povCpOrZero = povScore.cp.so(_.centipawns)
       sequence <- MateSequence(prevPovScore, povScore)
       judgement <- sequence match
-        case MateCreated if prevPovCpOrZero < -999 => Some(Advice.Judgement.Inaccuracy)
-        case MateCreated if prevPovCpOrZero < -700 => Some(Advice.Judgement.Mistake)
+        case MateCreated if prevPovCpOrZero < -1399 => Some(Advice.Judgement.Inaccuracy)
+        case MateCreated if prevPovCpOrZero < -1000 => Some(Advice.Judgement.Mistake)
         case MateCreated => Some(Advice.Judgement.Blunder)
-        case MateLost if povCpOrZero > 999 => Some(Advice.Judgement.Inaccuracy)
-        case MateLost if povCpOrZero > 700 => Some(Advice.Judgement.Mistake)
+        case MateLost if povCpOrZero > 1399 => Some(Advice.Judgement.Inaccuracy)
+        case MateLost if povCpOrZero > 1000 => Some(Advice.Judgement.Mistake)
         case MateLost => Some(Advice.Judgement.Blunder)
         case MateDelayed => None
     yield MateAdvice(sequence, judgement, info, prev)

@@ -2,6 +2,7 @@ import Lpv from '@lichess-org/pgn-viewer';
 import type { Opts as LpvOpts } from '@lichess-org/pgn-viewer/interfaces';
 import type PgnViewer from '@lichess-org/pgn-viewer/pgnViewer';
 
+import { novixxiaPgn } from 'lib/game/novixxiaPgn';
 import { text as xhrText } from 'lib/xhr';
 
 export default async function (
@@ -11,7 +12,7 @@ export default async function (
   await site.asset.loadCss({ key: 'bits.lpv' });
   if (!url) return autostart(el);
   const pgn = await xhrText(url, { headers: { Accept: 'application/x-chess-pgn' } });
-  Lpv(el, { ...lpvOpts, lichess: location.origin, pgn });
+  Lpv(el, { ...lpvOpts, lichess: location.origin, pgn: novixxiaPgn(pgn) });
 }
 
 async function autostart(contextEl: HTMLElement = document.body) {
@@ -23,7 +24,7 @@ async function autostart(contextEl: HTMLElement = document.body) {
     const initialPly =
       rawPly === 'last' ? 'last' : rawPly !== undefined ? parseInt(rawPly, 10) || 0 : undefined;
     const config: Partial<LpvOpts> = {
-      pgn,
+      pgn: novixxiaPgn(pgn),
       orientation: el.dataset['orientation'] as Color | undefined,
       lichess: location.origin,
       initialPly: initialPly ?? (gamebook ? 0 : 'last'),

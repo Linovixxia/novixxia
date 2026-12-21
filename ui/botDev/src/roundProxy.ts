@@ -27,7 +27,7 @@ export class RoundProxy implements RoundProxyType {
         variant: { key: 'standard', name: 'Standard', short: 'Std' },
         speed: 'classical',
         perf: 'classical',
-        fen: co.fen.INITIAL_FEN,
+        fen: co.NOVIXXIA_INITIAL_FEN,
         turns: 0,
         source: 'local',
         status: { id: 20, name: 'started' },

@@ -2,6 +2,7 @@ import Lpv from '@lichess-org/pgn-viewer';
 import type { Opts } from '@lichess-org/pgn-viewer/interfaces';
 
 import { requestIdleCallbackSafe } from 'lib';
+import { novixxiaPgn } from 'lib/game/novixxiaPgn';
 import { initMiniBoards } from 'lib/view';
 
 import { renderHistoryChart } from './chart';
@@ -17,7 +18,7 @@ export function initModule(data?: OpeningPage): void {
 function page(data: OpeningPage) {
   $('.opening__intro .lpv').each(function (this: HTMLElement) {
     Lpv(this, {
-      pgn: this.dataset['pgn']!,
+      pgn: novixxiaPgn(this.dataset['pgn']!),
       initialPly: 'last',
       showMoves: 'bottom',
       showClocks: false,
@@ -52,7 +53,7 @@ const loadExampleGames = () =>
     .removeClass('lpv--todo')
     .each(function (this: HTMLElement) {
       Lpv(this, {
-        pgn: this.dataset['pgn']!,
+        pgn: novixxiaPgn(this.dataset['pgn']!),
         initialPly: parseInt(this.dataset['ply'] || '99'),
         showMoves: 'bottom',
         showClocks: false,

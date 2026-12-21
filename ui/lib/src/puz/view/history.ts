@@ -1,5 +1,5 @@
 import { uciToMove } from '@lichess-org/chessground/util';
-import { Chess } from 'chessops/chess';
+import { Novixxia as Chess } from 'chessops/novixxia';
 import { parseFen, makeFen } from 'chessops/fen';
 import { parseUci } from 'chessops/util';
 import { h, type VNode } from 'snabbdom';

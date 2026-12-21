@@ -1,7 +1,7 @@
 // no side effects allowed due to re-export by index.ts
 
 import type { Position } from 'chessops/chess';
-import { lichessRules } from 'chessops/compat';
+import { linovixxiaRules as lichessRules } from 'chessops/compat';
 import { parseFen, makeBoardFen } from 'chessops/fen';
 import { makeSanAndPlay } from 'chessops/san';
 import { opposite, parseUci } from 'chessops/util';

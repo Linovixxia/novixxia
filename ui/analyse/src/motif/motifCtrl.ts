@@ -31,11 +31,16 @@ export default class MotifCtrl {
     this.settings.showUndefendedPieces ||
     this.settings.showTrappedPieces;
 
-  private readonly cacheKey = (fen: FEN) => {
+  private readonly cacheKey = (fen: FEN, variant: VariantKey) => {
     const s = this.settings;
-    return [fen, s.showPinnedPieces, s.showCheckableKing, s.showUndefendedPieces, s.showTrappedPieces].join(
-      '|',
-    );
+    return [
+      fen,
+      variant,
+      s.showPinnedPieces,
+      s.showCheckableKing,
+      s.showUndefendedPieces,
+      s.showTrappedPieces,
+    ].join('|');
   };
 
   detect = (
@@ -43,28 +48,41 @@ export default class MotifCtrl {
     board: Board,
     epSquare: Square | undefined,
     castlingRights: SquareSet,
+    variant: VariantKey,
   ): PositionMotifs => {
-    const cached = this.cache.get(this.cacheKey(fen));
+    const cached = this.cache.get(this.cacheKey(fen, variant));
     if (cached) return cached;
+    const novixxia = variant === 'standard' || variant === 'fromPosition';
+    const ep = novixxia ? undefined : epSquare;
     const motifs = {
-      pins: this.detectPins(board),
-      undefended: this.detectUndefended(board, epSquare),
-      checkable: this.detectCheckable(board, epSquare, castlingRights),
-      trapped: this.detectTrapped(board, castlingRights, epSquare),
+      pins: this.detectPins(board, novixxia),
+      undefended: this.detectUndefended(board, ep, novixxia),
+      checkable: this.detectCheckable(board, ep, castlingRights, novixxia),
+      trapped: this.detectTrapped(board, castlingRights, ep, novixxia),
     };
-    this.cache.set(this.cacheKey(fen), motifs);
+    this.cache.set(this.cacheKey(fen, variant), motifs);
     return motifs;
   };
 
-  private readonly detectPins = (board: Board): Pin[] =>
-    this.settings.showPinnedPieces ? detectPins(board) : [];
-  private readonly detectUndefended = (board: Board, epSquare?: Square): Undefended[] =>
-    this.settings.showUndefendedPieces ? detectUndefended(board, epSquare) : [];
+  private readonly detectPins = (board: Board, novixxia: boolean): Pin[] =>
+    this.settings.showPinnedPieces ? detectPins(board, novixxia) : [];
+  private readonly detectUndefended = (
+    board: Board,
+    epSquare: Square | undefined,
+    novixxia: boolean,
+  ): Undefended[] => (this.settings.showUndefendedPieces ? detectUndefended(board, epSquare, novixxia) : []);
   private readonly detectCheckable = (
     board: Board,
     epSquare: Square | undefined,
     castlingRights: SquareSet,
-  ): Checkable[] => (this.settings.showCheckableKing ? detectCheckable(board, epSquare, castlingRights) : []);
-  private readonly detectTrapped = (board: Board, castlingRights: SquareSet, epSquare?: Square): Trapped[] =>
-    this.settings.showTrappedPieces ? detectTrapped(board, castlingRights, epSquare) : [];
+    novixxia: boolean,
+  ): Checkable[] =>
+    this.settings.showCheckableKing ? detectCheckable(board, epSquare, castlingRights, novixxia) : [];
+  private readonly detectTrapped = (
+    board: Board,
+    castlingRights: SquareSet,
+    epSquare: Square | undefined,
+    novixxia: boolean,
+  ): Trapped[] =>
+    this.settings.showTrappedPieces ? detectTrapped(board, castlingRights, epSquare, novixxia) : [];
 }

@@ -1,5 +1,5 @@
 import { type Position, parseUci, makeSquare } from 'chessops';
-import { chessgroundDests, lichessRules, scalachessCharPair } from 'chessops/compat';
+import { chessgroundDests, linovixxiaRules as lichessRules, scalachessCharPair } from 'chessops/compat';
 import { parseFen } from 'chessops/fen';
 import { setupPosition } from 'chessops/variant';
 

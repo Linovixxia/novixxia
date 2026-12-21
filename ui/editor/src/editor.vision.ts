@@ -1,5 +1,5 @@
 import { Chessground } from '@lichess-org/chessground';
-import { Chess } from 'chessops/chess';
+import { Novixxia as Chess } from 'chessops/novixxia';
 import { makeFen } from 'chessops/fen';
 import { makeSquare } from 'chessops/util';
 

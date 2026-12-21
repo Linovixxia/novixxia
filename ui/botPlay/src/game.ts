@@ -1,4 +1,4 @@
-import { Chess, type Move as ChessMove, opposite } from 'chessops';
+import { Novixxia as Chess, type Move as ChessMove, opposite } from 'chessops';
 import { normalizeMove } from 'chessops/chess';
 import { makeFen, parseFen } from 'chessops/fen';
 import { defaultGame, parsePgn, type PgnNodeData, type Game as PgnGame } from 'chessops/pgn';

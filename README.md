@@ -1,7 +1,8 @@
 > **Linovixxia is a work in progress.** It is a fork of [Lichess](https://github.com/lichess-org/lila)
 > for the Novixxia game: <https://github.com/Linovixxia/novixxia>. Core game rules are implemented,
-> but client-side analysis still uses chess rules and premoves are disabled. Computer play and
-> server analysis remain enabled and require a compatible Novixxia engine and worker configuration.
+> and client-side move generation use Novixxia rules; premoves are disabled. Computer play and
+> server analysis require a compatible Novixxia engine and worker configuration. The bundled
+> browser Stockfish engines still use chess rules; use a compatible external engine instead.
 
 # Linovixxia
 
@@ -33,6 +34,7 @@ and relies on [Liplay](https://github.com/lichess-org/liplay) (a modified [Play 
 [scalatags](https://com-lihaoyi.github.io/scalatags/) is used for templating.
 The game logic is in the sibling `scalanovixxia` project, forked from
 [scalachess](https://github.com/lichess-org/scalachess).
+Client rules use the sibling `chessops` fork, based on [chessops](https://github.com/niklasf/chessops).
 The server is fully asynchronous, making heavy use of Scala Futures and [Pekko streams](https://pekko.apache.org).
 WebSocket connections are handled by a [separate server](https://github.com/lichess-org/lila-ws) that communicates using [Redis](https://redis.io/).
 Lichess talks to [Stockfish](https://stockfishchess.org/) deployed in an [AI cluster](https://github.com/lichess-org/fishnet) of donated servers.
@@ -63,13 +65,17 @@ sbt publishLocal
 cd ../novixxia
 ```
 
-For the frontend in WSL, use Node 24.20 or newer:
+For the frontend in WSL, use Node 24.20 or newer and install the sibling chessops fork:
 
 ```
 nvm use 24.20.0
+cd ../chessops
+npm ci
+cd ../novixxia
 ui/build
 ```
 
+The frontend build compiles the sibling fork. Restart a watch build after changing chessops.
 If pnpm cannot start, the build retries with the pinned version through npm.
 
 ```

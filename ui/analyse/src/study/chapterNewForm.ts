@@ -1,5 +1,5 @@
 import { COLORS } from 'chessops';
-import { lichessRules } from 'chessops/compat';
+import { linovixxiaRules as lichessRules } from 'chessops/compat';
 import { makeBoardFen, makeFen, parseFen } from 'chessops/fen';
 import { defaultPosition } from 'chessops/variant';
 import type { LichessEditor } from 'editor';

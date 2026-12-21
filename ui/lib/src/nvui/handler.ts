@@ -1,5 +1,5 @@
 import { files } from '@lichess-org/chessground/types';
-import { chessgroundDests, lichessRules } from 'chessops/compat';
+import { chessgroundDests, linovixxiaRules as lichessRules } from 'chessops/compat';
 import { parseFen } from 'chessops/fen';
 import { charToRole, opposite, parseUci } from 'chessops/util';
 import { setupPosition } from 'chessops/variant';

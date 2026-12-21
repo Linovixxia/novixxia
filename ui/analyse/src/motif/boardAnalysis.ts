@@ -9,8 +9,9 @@ import {
   bishopAttacks,
 } from 'chessops/attacks';
 import { Board } from 'chessops/board';
-import { Chess, type Context } from 'chessops/chess';
+import { Chess, type Context, type Position } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
+import { Novixxia, novixxiaAttacks } from 'chessops/novixxia';
 import { SquareSet } from 'chessops/squareSet';
 import { type Role, type Color, type Piece, type NormalMove, COLORS, type Square } from 'chessops/types';
 import { parseSquare, opposite, squareRank, squareFile, squareFromCoords } from 'chessops/util';
@@ -28,19 +29,32 @@ export const boardAnalysisVariants = [
 
 const values: Record<Role, number> = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 100 };
 
-const isSquareAttacked = (square: Square, byColor: Color, cb: Board): boolean =>
-  knightAttacks(square).intersects(cb[byColor].intersect(cb.knight)) ||
-  pawnAttacks(opposite(byColor), square).intersects(cb[byColor].intersect(cb.pawn)) ||
-  kingAttacks(square).intersects(cb[byColor].intersect(cb.king)) ||
-  rookAttacks(square, cb.occupied).intersects(cb[byColor].intersect(cb.rooksAndQueens())) ||
-  bishopAttacks(square, cb.occupied).intersects(cb[byColor].intersect(cb.bishopsAndQueens()));
+const isSquareAttacked = (square: Square, byColor: Color, cb: Board, novixxia: boolean): boolean => {
+  if (novixxia)
+    return Array.from(cb[byColor]).some(from =>
+      novixxiaAttacks(cb.get(from)!, from, cb.occupied).has(square),
+    );
+  return (
+    knightAttacks(square).intersects(cb[byColor].intersect(cb.knight)) ||
+    pawnAttacks(opposite(byColor), square).intersects(cb[byColor].intersect(cb.pawn)) ||
+    kingAttacks(square).intersects(cb[byColor].intersect(cb.king)) ||
+    rookAttacks(square, cb.occupied).intersects(cb[byColor].intersect(cb.rooksAndQueens())) ||
+    bishopAttacks(square, cb.occupied).intersects(cb[byColor].intersect(cb.bishopsAndQueens()))
+  );
+};
 
 interface PieceOnSquare {
   piece: Piece;
   square: Square;
 }
 
-function getAttackers(square: Square, byColor: Color, cb: Board, byRole?: Role): PieceOnSquare[] {
+function getAttackers(
+  square: Square,
+  byColor: Color,
+  cb: Board,
+  novixxia: boolean,
+  byRole?: Role,
+): PieceOnSquare[] {
   const attackers: PieceOnSquare[] = [];
   const colorSet = cb[byColor];
 
@@ -51,17 +65,26 @@ function getAttackers(square: Square, byColor: Color, cb: Board, byRole?: Role):
     }
   };
 
-  add(knightAttacks(square).intersect(colorSet).intersect(cb.knight));
-  add(pawnAttacks(opposite(byColor), square).intersect(colorSet).intersect(cb.pawn));
-  add(kingAttacks(square).intersect(colorSet).intersect(cb.king));
-  add(rookAttacks(square, cb.occupied).intersect(colorSet).intersect(cb.rooksAndQueens()));
-  add(bishopAttacks(square, cb.occupied).intersect(colorSet).intersect(cb.bishopsAndQueens()));
+  if (novixxia) {
+    for (const from of colorSet) {
+      const piece = cb.get(from)!;
+      if ((!byRole || piece.role === byRole) && novixxiaAttacks(piece, from, cb.occupied).has(square))
+        attackers.push({ piece, square: from });
+    }
+  } else {
+    add(knightAttacks(square).intersect(colorSet).intersect(cb.knight));
+    add(pawnAttacks(opposite(byColor), square).intersect(colorSet).intersect(cb.pawn));
+    add(kingAttacks(square).intersect(colorSet).intersect(cb.king));
+    add(rookAttacks(square, cb.occupied).intersect(colorSet).intersect(cb.rooksAndQueens()));
+    add(bishopAttacks(square, cb.occupied).intersect(colorSet).intersect(cb.bishopsAndQueens()));
+  }
 
   // pins are only needed to filter attackers, so skip the scan when there are none
   if (attackers.length === 0) return attackers;
-  const pins = detectPins(cb);
+  const pins = detectPins(cb, novixxia);
   const usableAttacker = (attacker: PieceOnSquare): boolean => {
-    if (attacker.piece.role === 'king' && isSquareAttacked(square, opposite(byColor), cb)) return false;
+    if (attacker.piece.role === 'king' && isSquareAttacked(square, opposite(byColor), cb, novixxia))
+      return false;
     const pin = pins.find(p => p.pinned === attacker.square);
     return (
       !pin ||
@@ -73,7 +96,7 @@ function getAttackers(square: Square, byColor: Color, cb: Board, byRole?: Role):
   return attackers.filter(usableAttacker);
 }
 
-export function detectPins(cb: Board): Pin[] {
+export function detectPins(cb: Board, novixxia = false): Pin[] {
   const pins: Pin[] = [];
   const { occupied } = cb;
 
@@ -81,6 +104,7 @@ export function detectPins(cb: Board): Pin[] {
     const piece = cb.get(square);
     if (!piece) continue;
     if (piece.role !== 'bishop' && piece.role !== 'rook' && piece.role !== 'queen') continue;
+    if (novixxia && piece.role === 'queen') continue;
 
     const attackSet = attacks(piece, square, occupied);
     const pinnedCandidates = attackSet.intersect(cb[opposite(piece.color)]);
@@ -110,7 +134,7 @@ export function detectPins(cb: Board): Pin[] {
 
           if (
             valTarget > valPinned && // Back piece is worth more than front piece
-            (!isSquareAttacked(target, targetPiece.color, cb) || valTarget > valAttacker) // Back piece is undefended OR worth more than the attacker
+            (!isSquareAttacked(target, targetPiece.color, cb, novixxia) || valTarget > valAttacker) // Back piece is undefended OR worth more than the attacker
           ) {
             pins.push({ pinned, pinner: square, target });
           }
@@ -144,6 +168,7 @@ function getSEE(
   cb: Board,
   lookupTable: Map<string, SEEResult>,
   recursiveCall: boolean,
+  novixxia: boolean,
 ): SEEResult {
   if (!recursiveCall) {
     cb = cb.clone();
@@ -152,7 +177,13 @@ function getSEE(
   }
   const key = lookupKey(cb, target);
   if (lookupTable.has(key)) return lookupTable.get(key)!;
-  const attackers = getAttackers(square, opposite(target.color), cb, isEpSquare ? 'pawn' : undefined);
+  const attackers = getAttackers(
+    square,
+    opposite(target.color),
+    cb,
+    novixxia,
+    isEpSquare ? 'pawn' : undefined,
+  );
   // LVA
   attackers.sort((a, b) => values[a.piece.role] - values[b.piece.role]);
   let bestChoiceBalance = 0;
@@ -167,6 +198,7 @@ function getSEE(
       simulationBoard,
       lookupTable,
       true,
+      novixxia,
     ).balance;
     const currChoiceBalance = values[target.role] - opponentRecaptureBalance;
     if (currChoiceBalance > bestChoiceBalance) {
@@ -179,13 +211,13 @@ function getSEE(
   return result;
 }
 
-export function detectUndefended(board: Board, epSquare?: Square): Undefended[] {
+export function detectUndefended(board: Board, epSquare?: Square, novixxia = false): Undefended[] {
   const undefended: Undefended[] = [];
   const cb = board;
   for (let i = 0; i < 64; i++) {
     const p = board.get(i === epSquare ? epTargetPawnSq(epSquare) : i);
-    if (p && p.role !== 'king' && isSquareAttacked(i, opposite(p.color), cb)) {
-      const { balance, firstAttacker } = getSEE(i, i === epSquare, p, cb, new Map(), false);
+    if (p && p.role !== 'king' && isSquareAttacked(i, opposite(p.color), cb, novixxia)) {
+      const { balance, firstAttacker } = getSEE(i, i === epSquare, p, cb, new Map(), false, novixxia);
       if (balance > 0 && firstAttacker !== undefined) {
         undefended.push({
           square: i,
@@ -202,6 +234,7 @@ export function detectCheckable(
   cb: Board,
   epSquare: Square | undefined,
   castlingRights: SquareSet,
+  novixxia = false,
 ): Checkable[] {
   const checkable: Checkable[] = [];
 
@@ -209,10 +242,10 @@ export function detectCheckable(
     const kSq = cb.kingOf(color);
 
     // Skip if King is already in check
-    if (kSq === undefined || isSquareAttacked(kSq, opposite(color), cb)) continue;
+    if (kSq === undefined || isSquareAttacked(kSq, opposite(color), cb, novixxia)) continue;
 
     const oppColor = opposite(color);
-    const res = Chess.fromSetup({
+    const setup = {
       board: cb,
       turn: oppColor,
       castlingRights,
@@ -221,13 +254,36 @@ export function detectCheckable(
       fullmoves: 1,
       pockets: undefined,
       remainingChecks: undefined,
-    });
+    };
+    const res = novixxia ? Novixxia.fromSetup(setup) : Chess.fromSetup(setup);
 
     if ('error' in res) continue;
     const legalPos = res.value;
 
     const dests = chessgroundDests(legalPos);
     let checkFound: NormalMove | undefined;
+
+    if (novixxia) {
+      for (const [fromStr, tos] of dests) {
+        const from = parseSquare(fromStr);
+        for (const toStr of tos) {
+          const to = parseSquare(toStr);
+          const next = legalPos.clone();
+          next.play({ from, to });
+          if (next.isCheck()) {
+            checkFound = {
+              from,
+              to,
+              promotion: cb.pawn.has(from) && SquareSet.backranks().has(to) ? 'rook' : undefined,
+            };
+            break;
+          }
+        }
+        if (checkFound) break;
+      }
+      if (checkFound) checkable.push({ king: kSq, check: checkFound });
+      continue;
+    }
 
     const enemies = cb[oppColor];
     const enemyRooksQueens = enemies.intersect(cb.rooksAndQueens());
@@ -284,8 +340,14 @@ export function detectCheckable(
 
 const MIN_MATERIAL_LOSS = 2;
 
-const positionFor = (board: Board, turn: Color, castlingRights: SquareSet, epSquare?: Square) =>
-  Chess.fromSetup({
+const positionFor = (
+  board: Board,
+  turn: Color,
+  castlingRights: SquareSet,
+  epSquare: Square | undefined,
+  novixxia: boolean,
+) => {
+  const setup = {
     board,
     turn,
     castlingRights,
@@ -294,10 +356,17 @@ const positionFor = (board: Board, turn: Color, castlingRights: SquareSet, epSqu
     fullmoves: 1,
     pockets: undefined,
     remainingChecks: undefined,
-  });
+  };
+  return novixxia ? Novixxia.fromSetup(setup) : Chess.fromSetup(setup);
+};
 
-const play = (pos: Chess, from: Square, to: Square): Chess => {
-  const promotion = pos.board.pawn.has(from) && SquareSet.backranks().has(to) ? 'queen' : undefined;
+const play = (pos: Position, from: Square, to: Square): Position => {
+  const promotion =
+    pos.board.pawn.has(from) && SquareSet.backranks().has(to)
+      ? pos.rules === 'novixxia'
+        ? 'rook'
+        : 'queen'
+      : undefined;
   const next = pos.clone();
   next.play({ from, to, promotion });
   return next;
@@ -305,7 +374,8 @@ const play = (pos: Chess, from: Square, to: Square): Chess => {
 
 // a mate must give check, so a move that cannot give check is skipped without playing it;
 // this may keep some non-checking moves, never drops a checking one
-const mayGiveCheck = ({ board, epSquare }: Chess, from: Square, to: Square): boolean => {
+const mayGiveCheck = ({ board, epSquare, rules }: Position, from: Square, to: Square): boolean => {
+  if (rules === 'novixxia') return true;
   const piece = board.get(from)!;
   const isEnPassant = piece.role === 'pawn' && to === epSquare;
   const isPromotion = piece.role === 'pawn' && SquareSet.backranks().has(to);
@@ -323,41 +393,50 @@ const mayGiveCheck = ({ board, epSquare }: Chess, from: Square, to: Square): boo
   );
 };
 
-const hasMateInOne = (pos: Chess): boolean => {
+const hasMateInOne = (pos: Position): boolean => {
   for (const [from, tos] of pos.allDests()) {
-    for (const to of tos) if (mayGiveCheck(pos, from, to) && play(pos, from, to).isCheckmate()) return true;
+    for (const to of tos) {
+      if (!mayGiveCheck(pos, from, to)) continue;
+      const next = play(pos, from, to);
+      if (pos.rules === 'novixxia' ? next.outcome()?.winner === pos.turn : next.isCheckmate()) return true;
+    }
   }
   return false;
 };
 
 // whether the opponent of `color` would have a mate in one if `color` could pass
-const mateThreat = (board: Board, color: Color, castlingRights: SquareSet): (() => boolean) => {
+const mateThreat = (
+  board: Board,
+  color: Color,
+  castlingRights: SquareSet,
+  novixxia: boolean,
+): (() => boolean) => {
   let threatened: boolean | undefined;
   return () => {
     if (threatened === undefined) {
-      const passed = positionFor(board, opposite(color), castlingRights);
+      const passed = positionFor(board, opposite(color), castlingRights, undefined, novixxia);
       threatened = !('error' in passed) && hasMateInOne(passed.value);
     }
     return threatened;
   };
 };
 
-const isLostOn = (board: Board, piece: Piece, square: Square): boolean =>
-  getSEE(square, false, piece, board, new Map(), false).balance >= MIN_MATERIAL_LOSS;
+const isLostOn = (board: Board, piece: Piece, square: Square, novixxia: boolean): boolean =>
+  getSEE(square, false, piece, board, new Map(), false, novixxia).balance >= MIN_MATERIAL_LOSS;
 
-const losesMaterial = (board: Board, piece: Piece, from: Square, to: Square): boolean => {
+const losesMaterial = (board: Board, piece: Piece, from: Square, to: Square, novixxia: boolean): boolean => {
   const after = board.clone();
   after.take(from);
   const captured = after.set(to, piece);
-  const { balance } = getSEE(to, false, piece, after, new Map(), false);
+  const { balance } = getSEE(to, false, piece, after, new Map(), false, novixxia);
   return balance - (captured ? values[captured.role] : 0) >= MIN_MATERIAL_LOSS;
 };
 
 // every move loses the piece, or allows a mate in one the opponent did not already have
-const hasNoSafeMove = (pos: Chess, ctx: Context, from: Square, mateThreatened: () => boolean): boolean => {
+const hasNoSafeMove = (pos: Position, ctx: Context, from: Square, mateThreatened: () => boolean): boolean => {
   const piece = pos.board.get(from)!;
   for (const to of pos.dests(from, ctx)) {
-    if (losesMaterial(pos.board, piece, from, to)) continue;
+    if (losesMaterial(pos.board, piece, from, to, pos.rules === 'novixxia')) continue;
     if (mateThreatened()) return false;
     const escape = pos.clone();
     escape.play({ from, to });
@@ -367,46 +446,62 @@ const hasNoSafeMove = (pos: Chess, ctx: Context, from: Square, mateThreatened: (
 };
 
 // the piece is already lost where it stands, or the opponent has a safe move that attacks it without opening an escape
-const canBeWon = (board: Board, color: Color, castlingRights: SquareSet, square: Square): boolean => {
+const canBeWon = (
+  board: Board,
+  color: Color,
+  castlingRights: SquareSet,
+  square: Square,
+  novixxia: boolean,
+): boolean => {
   const piece = board.get(square)!;
-  if (isLostOn(board, piece, square)) return true;
-  const res = positionFor(board, opposite(color), castlingRights);
+  if (isLostOn(board, piece, square, novixxia)) return true;
+  const res = positionFor(board, opposite(color), castlingRights, undefined, novixxia);
   if ('error' in res) return false;
   const opp = res.value;
   for (const [from, tos] of opp.allDests()) {
     const attacker = board.get(from)!;
     for (const to of tos) {
       // capturing the piece outright was covered by isLostOn above
-      if (to === square || losesMaterial(board, attacker, from, to)) continue;
+      if (to === square || losesMaterial(board, attacker, from, to, novixxia)) continue;
       const next = play(opp, from, to);
-      if (!isLostOn(next.board, piece, square)) continue;
+      if (!isLostOn(next.board, piece, square, novixxia)) continue;
       const ctx = next.ctx();
       // an attack with check leaves no time to rescue the piece
       if (ctx.checkers.nonEmpty()) return true;
-      if (hasNoSafeMove(next, ctx, square, mateThreat(next.board, color, next.castles.castlingRights)))
+      if (
+        hasNoSafeMove(next, ctx, square, mateThreat(next.board, color, next.castles.castlingRights, novixxia))
+      )
         return true;
     }
   }
   return false;
 };
 
-export function detectTrapped(board: Board, castlingRights: SquareSet, epSquare?: Square): Trapped[] {
+export function detectTrapped(
+  board: Board,
+  castlingRights: SquareSet,
+  epSquare?: Square,
+  novixxia = false,
+): Trapped[] {
   const trapped: Trapped[] = [];
 
   for (const color of COLORS) {
-    const res = positionFor(board, color, castlingRights, epSquare);
+    const res = positionFor(board, color, castlingRights, epSquare, novixxia);
     if ('error' in res) continue;
     const pos = res.value;
     const ctx = pos.ctx();
     // pieces restricted to answering a check are not trapped
     if (ctx.checkers.nonEmpty()) continue;
 
-    const mateThreatened = mateThreat(board, color, castlingRights);
+    const mateThreatened = mateThreat(board, color, castlingRights, novixxia);
     // pawns are fixed in place more often than trapped
     for (const square of board[color].diff(board.pawn).diff(board.king)) {
       // a piece with no legal moves is blocked, not trapped
       if (pos.dests(square, ctx).isEmpty()) continue;
-      if (hasNoSafeMove(pos, ctx, square, mateThreatened) && canBeWon(board, color, castlingRights, square))
+      if (
+        hasNoSafeMove(pos, ctx, square, mateThreatened) &&
+        canBeWon(board, color, castlingRights, square, novixxia)
+      )
         trapped.push({ square });
     }
   }

@@ -3,9 +3,11 @@ import type { Api as CgApi } from '@lichess-org/chessground/api';
 import { opposite } from '@lichess-org/chessground/util';
 import { parseSquare } from 'chessops';
 import { Board } from 'chessops/board';
-import { lichessRules } from 'chessops/compat';
-import { makeFen, parseFen, parseCastlingFen, INITIAL_FEN, EMPTY_FEN } from 'chessops/fen';
-import { type Setup, Material, RemainingChecks, defaultSetup } from 'chessops/setup';
+import { linovixxiaRules as lichessRules } from 'chessops/compat';
+import { makeFen, parseFen, parseCastlingFen, EMPTY_FEN } from 'chessops/fen';
+import { NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
+import { type Setup, Material, RemainingChecks } from 'chessops/setup';
+import { SquareSet } from 'chessops/squareSet';
 import type { Rules, Square } from 'chessops/types';
 import { Castles, defaultPosition, Position, setupPosition } from 'chessops/variant';
 
@@ -117,7 +119,7 @@ export default class EditorCtrl implements CevalHandler {
 
     parseFen(this.initialFen).unwrap(this.setSetup, _ => {
       this.initialFen = INITIAL_FEN;
-      this.setSetup(defaultSetup());
+      this.setSetup(parseFen(INITIAL_FEN).unwrap());
     });
 
     const cevalFen = this.getLegalFen() || this.getFen();
@@ -315,12 +317,15 @@ export default class EditorCtrl implements CevalHandler {
 
   private getSetup(): Setup {
     const board = this.getBoard();
+    const novixxia = this.getRules() === 'novixxia';
     return {
       board,
       pockets: this.pockets,
       turn: this.turn,
-      castlingRights: parseCastlingFen(board, this.castlingToggleFen()).unwrap(),
-      epSquare: this.epSquare,
+      castlingRights: novixxia
+        ? SquareSet.empty()
+        : parseCastlingFen(board, this.castlingToggleFen()).unwrap(),
+      epSquare: novixxia ? undefined : this.epSquare,
       remainingChecks: this.remainingChecks,
       halfmoves: this.halfmoves,
       fullmoves: this.fullmoves,
@@ -388,7 +393,7 @@ export default class EditorCtrl implements CevalHandler {
       fen: this.getFen(),
       legalFen,
       playable: ['standard', 'chess960', 'fromPosition'].includes(this.variant) && this.isPlayable(),
-      enPassantOptions: legalFen ? this.getEnPassantOptions(legalFen) : [],
+      enPassantOptions: legalFen && this.getRules() !== 'novixxia' ? this.getEnPassantOptions(legalFen) : [],
     };
   }
 

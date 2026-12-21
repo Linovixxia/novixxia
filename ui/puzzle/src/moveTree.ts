@@ -1,6 +1,7 @@
 import { Result } from '@badrap/result';
-import { Chess, normalizeMove, Position } from 'chessops/chess';
-import { INITIAL_FEN, makeFen, parseFen } from 'chessops/fen';
+import { normalizeMove, Position } from 'chessops/chess';
+import { makeFen, parseFen } from 'chessops/fen';
+import { Novixxia as Chess, NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import { isNormal, type Move, type NormalMove } from 'chessops/types';
 import { makeUci, parseUci } from 'chessops/util';

@@ -1,5 +1,7 @@
 import Lpv from '@lichess-org/pgn-viewer';
 
+import { novixxiaPgn } from 'lib/game/novixxiaPgn';
+
 site.load.then(() => {
   $('.tutor-card--link').on('click', function (this: HTMLElement) {
     const href = this.dataset['href'];
@@ -8,7 +10,7 @@ site.load.then(() => {
 
   $('.tutor__opening .lpv').each(function (this: HTMLElement) {
     Lpv(this, {
-      pgn: this.dataset['pgn']!,
+      pgn: novixxiaPgn(this.dataset['pgn']!),
       orientation: this.dataset['orientation'] as Color,
       initialPly: 'last',
       showMoves: false,
@@ -32,7 +34,7 @@ site.load.then(() => {
 
     waitingGames.forEach((el: HTMLElement, index: number) => {
       const lpv = Lpv(el, {
-        pgn: el.dataset['pgn']!,
+        pgn: novixxiaPgn(el.dataset['pgn']!),
         orientation: el.dataset['pov'] as Color,
         showMoves: false,
         showClocks: false,

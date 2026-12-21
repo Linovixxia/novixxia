@@ -1,4 +1,4 @@
-import { INITIAL_FEN } from 'chessops/fen';
+import { NOVIXXIA_INITIAL_FEN as INITIAL_FEN } from 'chessops/novixxia';
 import { opposite } from 'chessops/util';
 import type Sortable from 'sortablejs';
 

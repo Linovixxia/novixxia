@@ -30,6 +30,11 @@ const readNode = (
 
 export default function (pgn: string): Partial<AnalyseData> {
   const game = parsePgn(pgn)[0];
+  if (
+    !game.headers.has('Variant') ||
+    ['standard', 'from position'].includes(game.headers.get('Variant')!.toLowerCase())
+  )
+    game.headers.set('Variant', 'Novixxia');
   const start = startingPosition(game.headers).unwrap();
   const fen = makeFen(start.toSetup());
   const variant: VariantKey = rulesToVariantKey[start.rules] || start.rules;
@@ -81,6 +86,7 @@ export default function (pgn: string): Partial<AnalyseData> {
 
 const rulesToVariantKey: Record<string, VariantKey> = {
   chess: 'standard',
+  novixxia: 'standard',
   kingofthehill: 'kingOfTheHill',
   '3check': 'threeCheck',
   racingkings: 'racingKings',

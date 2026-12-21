@@ -14,7 +14,7 @@
     "@types/lichess": "workspace:*",
     "@types/node": "^24.19.0",
     "ab": "github:lichess-org/ab-stub",
-    "chessops": "^0.15.1",
+    "chessops": "link:../chessops",
     "jsdom": "^30.1.2",
     "lint-staged": "^17.6.0",
     "oxfmt": "0.80.0",

@@ -194,43 +194,49 @@ function controls(ctrl: EditorCtrl, state: EditorState): VNode {
           ),
         ),
       ),
-      div('.castling', [
-        strong(i18n.site.castling),
-        div(
-          '.castling-table',
-          COLORS.flatMap(c => [
-            span('.castling-color-name', i18n.site[c]),
-            castleCheckBox(ctrl, c === 'white' ? 'K' : 'k', 'O-O', `${i18n.site[c]} O-O`),
-            castleCheckBox(ctrl, c === 'white' ? 'Q' : 'q', 'O-O-O', `${i18n.site[c]} O-O-O`),
-          ]),
-        ),
-      ]),
-      div('.enpassant', [
-        label({ for: 'enpassant-select' }, i18n.site.enPassant),
-        select(
-          '#enpassant-select',
-          {
-            on: {
-              change(e) {
-                ctrl.setEnPassant(parseSquare((e.target as HTMLSelectElement).value));
-              },
-            },
-            props: { value: ctrl.epSquare ? makeSquare(ctrl.epSquare) : '' },
-          },
-          ['', ...[ctrl.turn === 'black' ? 3 : 6].flatMap(r => 'abcdefgh'.split('').map(f => f + r))].map(
-            key =>
-              option(
-                {
-                  value: key,
-                  selected: (key ? parseSquare(key) : undefined) === ctrl.epSquare,
-                  hidden: Boolean(key && !state.enPassantOptions.includes(key)),
-                  disabled: Boolean(key && !state.enPassantOptions.includes(key)) /*Safari*/,
-                },
-                key,
+      ...(['standard', 'fromPosition'].includes(ctrl.variant)
+        ? []
+        : [
+            div('.castling', [
+              strong(i18n.site.castling),
+              div(
+                '.castling-table',
+                COLORS.flatMap(c => [
+                  span('.castling-color-name', i18n.site[c]),
+                  castleCheckBox(ctrl, c === 'white' ? 'K' : 'k', 'O-O', `${i18n.site[c]} O-O`),
+                  castleCheckBox(ctrl, c === 'white' ? 'Q' : 'q', 'O-O-O', `${i18n.site[c]} O-O-O`),
+                ]),
               ),
-          ),
-        ),
-      ]),
+            ]),
+            div('.enpassant', [
+              label({ for: 'enpassant-select' }, i18n.site.enPassant),
+              select(
+                '#enpassant-select',
+                {
+                  on: {
+                    change(e) {
+                      ctrl.setEnPassant(parseSquare((e.target as HTMLSelectElement).value));
+                    },
+                  },
+                  props: { value: ctrl.epSquare ? makeSquare(ctrl.epSquare) : '' },
+                },
+                [
+                  '',
+                  ...[ctrl.turn === 'black' ? 3 : 6].flatMap(r => 'abcdefgh'.split('').map(f => f + r)),
+                ].map(key =>
+                  option(
+                    {
+                      value: key,
+                      selected: (key ? parseSquare(key) : undefined) === ctrl.epSquare,
+                      hidden: Boolean(key && !state.enPassantOptions.includes(key)),
+                      disabled: Boolean(key && !state.enPassantOptions.includes(key)) /*Safari*/,
+                    },
+                    key,
+                  ),
+                ),
+              ),
+            ]),
+          ]),
     ]),
     ...(ctrl.cfg.embed || !ctrl.cfg.positions || !ctrl.cfg.endgamePositions
       ? []

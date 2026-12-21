@@ -1,5 +1,5 @@
 import * as co from 'chessops';
-import { lichessRules } from 'chessops/compat';
+import { linovixxiaRules as lichessRules } from 'chessops/compat';
 import { setupPosition } from 'chessops/variant';
 
 import { randomId } from 'lib/algo';

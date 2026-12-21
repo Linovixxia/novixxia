@@ -27,11 +27,15 @@ const endgameResult = (
 ): EndgameResult => {
   const outcome = node.outcome();
   const isTerminal = node.dests().size === 0 && (node.drops()?.length ?? 0) === 0;
-  const isMate = isTerminal && node.check();
-  const isStalemate = isTerminal && !node.check() && outcome && !outcome.winner;
+  const isMate = isTerminal && node.check() && !!outcome?.winner;
+  const isStalemate = isTerminal && !node.check() && !!outcome;
 
   return {
-    winner: isMate ? opposite(fenColor(node.fen)) : isStalemate ? undefined : (outcome?.winner ?? gameWinner),
+    winner: isMate
+      ? opposite(fenColor(node.fen))
+      : isStalemate
+        ? outcome?.winner
+        : (outcome?.winner ?? gameWinner),
     status: isMate ? 'mate' : isStalemate ? 'stalemate' : gameStatus,
   };
 };

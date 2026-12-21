@@ -1,4 +1,4 @@
-import { Chess, opposite, parseUci, san } from 'chessops';
+import { Novixxia as Chess, opposite, parseUci, san } from 'chessops';
 import { makeFen, parseFen } from 'chessops/fen';
 
 import type { Puzzle } from './interfaces';

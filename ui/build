@@ -29,4 +29,11 @@ if ! yes | pnpm install >/dev/null 2>&1; then
   exit $?
 fi
 
+CHESSOPS_DIR="$BUILD_DIR/../../../chessops"
+if [ ! -x "$CHESSOPS_DIR/node_modules/.bin/tsc" ]; then
+  echo "Install the sibling chessops dependencies first: npm --prefix \"$CHESSOPS_DIR\" ci" >&2
+  exit 1
+fi
+npm --prefix "$CHESSOPS_DIR" run prepare
+
 node --no-warnings src/main.ts "$@"

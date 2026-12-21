@@ -53,8 +53,8 @@ export class LocalGame extends LocalGameData {
     super();
     Object.assign(this, data);
     const chess = this.setupFen
-      ? co.Chess.fromSetup(co.fen.parseFen(this.setupFen).unwrap()).unwrap()
-      : co.Chess.default();
+      ? co.Novixxia.fromSetup(co.fen.parseFen(this.setupFen).unwrap()).unwrap()
+      : co.Novixxia.default();
     Object.defineProperties(this, {
       threefoldHashes: { value: new Map() },
       chess: { value: chess },
@@ -152,7 +152,7 @@ export class LocalGame extends LocalGameData {
   }
 
   get initialFen(): string {
-    return this.setupFen ?? co.fen.INITIAL_FEN;
+    return this.setupFen ?? co.NOVIXXIA_INITIAL_FEN;
   }
 
   get dests(): Record<string, string> {
@@ -165,11 +165,11 @@ export class LocalGame extends LocalGameData {
 
   get roundSteps(): RoundStep[] {
     const chess = this.setupFen
-      ? co.Chess.fromSetup(co.fen.parseFen(this.setupFen).unwrap()).unwrap()
-      : co.Chess.default();
+      ? co.Novixxia.fromSetup(co.fen.parseFen(this.setupFen).unwrap()).unwrap()
+      : co.Novixxia.default();
     const steps: RoundStep[] = [
       {
-        fen: this.setupFen ?? co.fen.INITIAL_FEN,
+        fen: this.setupFen ?? co.NOVIXXIA_INITIAL_FEN,
         ply: this.initialPly,
         uci: '',
         san: '',

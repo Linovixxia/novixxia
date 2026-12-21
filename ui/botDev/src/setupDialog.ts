@@ -61,7 +61,7 @@ class SetupDialog {
         </div>
         <div class="chin">
           <div class="params">
-            <input class="fen" type="text" spellcheck="false" placeholder="${co.fen.INITIAL_FEN}"
+            <input class="fen" type="text" spellcheck="false" placeholder="${co.NOVIXXIA_INITIAL_FEN}"
                     value="${this.setup.setupFen ?? ''}">
             <span>
               Clock:
@@ -132,7 +132,7 @@ class SetupDialog {
     this.editorEl = this.dialog.view.querySelector('.editor')!;
     json('/editor.json').then(async data => {
       data.el = this.editorEl;
-      data.fen = this.setup.setupFen ?? co.fen.INITIAL_FEN;
+      data.fen = this.setup.setupFen ?? co.NOVIXXIA_INITIAL_FEN;
       data.embed = true;
       data.options = {
         inlineCastling: true,
@@ -214,7 +214,7 @@ class SetupDialog {
     this.editor.setVariant('standard');
     const input = this.dialog.view.querySelector<HTMLInputElement>('.fen')!;
     input.value = '';
-    this.editor.setFen(co.fen.INITIAL_FEN);
+    this.editor.setFen(co.NOVIXXIA_INITIAL_FEN);
   };
 
   clickChess960 = () => {
