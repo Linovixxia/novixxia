@@ -17,6 +17,9 @@ final class Fishnet(env: Env) extends LilaController(env):
 
   private def api = env.fishnet.api
 
+  def authenticate =
+    ClientAction[JsonApi.Request.Acquire](_ => _ => fuccess(none))
+
   def acquire(slow: Boolean = false) =
     ClientAction[JsonApi.Request.Acquire] { client => _ =>
       api
@@ -78,11 +81,12 @@ final class Fishnet(env: Env) extends LilaController(env):
                       Accepted(data).as(JSON)
                 .rescue(identity)
             )
-      Client.Version.readFromUA.so: version =>
-        if env.mode.notProd && !hasOAuthBearer then handle(Client.offline)
-        else
-          HTTPRequest.bearer.so: (bearer, _) =>
-            api.authenticateClient(bearer.into(FishnetKey), version).flatMap {
-              case Failure(msg) => Unauthorized(jsonError(msg.getMessage))
-              case Success(client) => handle(client)
-            }
+      (Client.Version.readFromUA, HTTPRequest.bearer) match
+        case (None, _) => fuccess(Unauthorized(jsonError("Missing fishnet client version")))
+        case (Some(_), None) if env.mode.notProd && api.offlineMode => handle(Client.offline)
+        case (Some(_), None) => fuccess(Unauthorized(jsonError("Missing fishnet key")))
+        case (Some(version), Some((bearer, _))) =>
+          api.authenticateClient(bearer.into(FishnetKey), version).flatMap {
+            case Failure(msg) => Unauthorized(jsonError(msg.getMessage))
+            case Success(client) => handle(client)
+          }
