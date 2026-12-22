@@ -18,10 +18,7 @@ object lobby:
   def about(using ctx: Context)(using Translate) =
     div(cls := "about-side")(
       ctx.blind.option(h2(trans.site.about())),
-      trans.site.xIsAFreeYLibreOpenSourceChessServer(
-        "Lichess",
-        a(cls := "blue", href := routes.Plan.features)(trans.site.really.txt())
-      ),
+      "Novixxia.com is a free platform to play Novixxia, based on Lichess.org.",
       " ",
       a(href := "/about")(trans.site.aboutX("Lichess"), "...")
     )

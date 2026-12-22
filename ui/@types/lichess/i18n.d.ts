@@ -1777,7 +1777,7 @@ interface I18n {
     novixxiaPieces: string;
     /** Move to the last rank. The pawn automatically becomes a stomper. */
     novixxiaPromoteGoal: string;
-    /** Get a free Linovixxia account */
+    /** Get a free Novixxia account */
     novixxiaRegister: string;
     /** The sailor */
     novixxiaSailor: string;

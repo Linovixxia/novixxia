@@ -14,7 +14,7 @@ trait AssetFullHelper:
   def manifest: AssetManifest
   def analyseEndpoints: lila.ui.AnalyseEndpoints
 
-  def siteName: String = "Linovixxia"
+  def siteName: String = "Novixxia"
 
   def assetVersion = lila.core.net.AssetVersion.current
 
