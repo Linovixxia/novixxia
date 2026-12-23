@@ -77,12 +77,14 @@ object AnalyseBsonHandlers:
     def decodeScore(str: String): Option[WhiteScore] = decode(Ply.initial, str).flatMap(_.eval.score)
 
     private def encodeInfo(i: Info): String =
-      List(
+      val fields = List(
         i.best.so(_.chars),
         i.variation.take(Info.LineMaxPlies).mkString(" "),
         i.eval.score.so(_.white.fold(_ => "", encodeMate, mateGiven)),
         i.cp.so(_.value.toString)
-      ).dropWhile(_.isEmpty).reverse.mkString(separator)
+      ).dropWhile(_.isEmpty).reverse
+      if i.brilliant then fields.padTo(4, "").appended("1").mkString(separator)
+      else fields.mkString(separator)
 
     // Always with explicit +/-. "0" is the legacy encoding of Mate(0).
     private val mateGiven = "+0"
@@ -97,7 +99,7 @@ object AnalyseBsonHandlers:
         .map(WhiteScore.fromWhite(_))
 
     private def decode(ply: Ply, str: String): Option[Info] =
-      str.split(separator) match
+      str.split(separator, -1) match
         case Array() => Info(ply, evals.empty, Nil).some
         case Array(cp) => Info(ply, Eval(strScore(cp, ""), None), Nil).some
         case Array(cp, ma) => Info(ply, Eval(strScore(cp, ma), None), Nil).some
@@ -108,5 +110,12 @@ object AnalyseBsonHandlers:
             ply,
             Eval(strScore(cp, ma), Uci.Move.fromChars(be)),
             SanStr.from(va.split(' ').toList)
+          ).some
+        case Array(cp, ma, va, be, "1") =>
+          Info(
+            ply,
+            Eval(strScore(cp, ma), Uci.Move.fromChars(be)),
+            if va.isEmpty then Nil else SanStr.from(va.split(' ').toList),
+            brilliant = true
           ).some
         case _ => none

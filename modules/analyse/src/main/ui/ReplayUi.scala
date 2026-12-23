@@ -138,13 +138,6 @@ final class ReplayUi(helpers: Helpers)(analyseUi: AnalyseUi):
                             canvas(id := "acpl-chart"),
                             div(cls := "analysis-chart-actions")(
                               i(
-                                cls := "analysis-editor",
-                                role := "button",
-                                tabindex := "0",
-                                title := trans.study.analysisEditor.txt(),
-                                dataIcon := Icon.Cogs
-                              ),
-                              i(
                                 cls := "delete none",
                                 role := "button",
                                 tabindex := "0",
@@ -163,11 +156,6 @@ final class ReplayUi(helpers: Helpers)(analyseUi: AnalyseUi):
                                 span(cls := "is3 text", dataIcon := Icon.BarChart)(
                                   trans.study.requestAServerAnalysis()
                                 )
-                              )
-                            ),
-                            button(cls := "button text analysis-editor", tpe := "button")(
-                              span(cls := "is3 text", dataIcon := Icon.Cogs)(
-                                trans.study.analyzeOnYourDevice()
                               )
                             )
                           )

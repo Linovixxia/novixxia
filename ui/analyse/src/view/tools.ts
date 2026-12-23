@@ -1,4 +1,4 @@
-import { view as cevalView } from 'lib/ceval';
+import { view as cevalView, renderEval } from 'lib/ceval';
 import { licon } from 'lib/licon';
 import { bind, dataIcon, hl, type LooseVNode, type VNode } from 'lib/view';
 
@@ -16,8 +16,18 @@ import { view as actionMenu } from './actionMenu';
 
 export function renderTools({ ctrl, deps, concealOf, allowVideo }: ViewContext, embeddedVideo?: LooseVNode) {
   const showCeval = ctrl.isCevalAllowed() && ctrl.showCeval();
+  const score = ctrl.node.eval;
+  const serverScore =
+    ctrl.canDisplayServerEval() && ctrl.showEvaluation()
+      ? score?.cp !== undefined
+        ? renderEval(score.cp)
+        : score?.mate !== undefined
+          ? `#${score.mate}`
+          : undefined
+      : undefined;
   return hl(addChapterId(ctrl.study, 'div.analyse__tools'), [
     allowVideo && embeddedVideo,
+    serverScore !== undefined && hl('div', [i18n.site.computerAnalysis, ': ', hl('strong', serverScore)]),
     showCeval && cevalView.renderCeval(ctrl),
     showCeval &&
       !ctrl.retro?.isSolving() &&

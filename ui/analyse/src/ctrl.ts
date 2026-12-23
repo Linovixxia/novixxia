@@ -195,7 +195,7 @@ export default class AnalyseCtrl implements CevalHandler {
     this.initCeval();
     keyboard.bind(this);
 
-    const urlEngine = new URLSearchParams(location.search).get('engine');
+    const urlEngine = this.allowLocalEngine() && new URLSearchParams(location.search).get('engine');
     if (urlEngine) {
       try {
         this.ceval.selectEngine(urlEngine);
@@ -726,6 +726,7 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   private readonly onNewCeval = (ev: ClientEval, path: TreePath, isThreat?: boolean): void => {
+    if (!this.allowLocalEngine()) return;
     this.tree.updateAt(path, (node: TreeNode) => {
       if (this.path !== path || !ev.fen.startsWith(node.fen.split(' ')[0])) return;
 
@@ -774,13 +775,20 @@ export default class AnalyseCtrl implements CevalHandler {
     else this.ceval = new CevalCtrl(opts);
   }
 
+  allowLocalEngine = () => this.synthetic || !!this.opts.study;
+
+  canDisplayServerEval = () =>
+    !this.allowLocalEngine() && !this.ongoing && !location.search.includes('evals=0');
+
   isCevalAllowed = () =>
+    this.allowLocalEngine() &&
     !this.ongoing &&
     (!this.study || this.study.isCevalAllowed()) &&
     (this.synthetic || !playable(this.data)) &&
     !location.search.includes('evals=0');
 
   cevalEnabled = (enable?: boolean): boolean | 'force' => {
+    if (!this.allowLocalEngine()) return false;
     const force = Boolean(this.study?.practice || this.practice || this.retro?.forceCeval());
     const unforcedState =
       this.cevalEnabledProp() && this.isCevalAllowed() && !this.ceval.wasUnloadedByAnotherWindow;
@@ -805,7 +813,7 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   startCevalIfEnabled = () => {
-    if (!this.asyncReady) return;
+    if (!this.asyncReady || !this.allowLocalEngine()) return;
     if (!this.ceval.download) this.ceval.reset();
     if (this.node.threefold || !this.cevalEnabled() || this.node.pos().isErr || this.node.outcome()) return;
     this.ceval.start(this.path, this.nodeList, this.threatMode());
@@ -837,7 +845,7 @@ export default class AnalyseCtrl implements CevalHandler {
       this.settings.showGauge &&
       displayColumns() > 1 &&
       this.showEvaluation() &&
-      this.isCevalAllowed() &&
+      (this.isCevalAllowed() || this.canDisplayServerEval()) &&
       (!!this.cevalEnabled() || !!this.node.eval || !!this.node.ceval)
     );
   }
@@ -896,6 +904,7 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   toggleRetro = (): void => {
+    if (!this.allowLocalEngine()) return;
     if (this.retro) this.retro = undefined;
     else {
       this.closeTools();
@@ -1091,7 +1100,12 @@ export default class AnalyseCtrl implements CevalHandler {
       : `/game/${this.data.game.id}/edit?fen=${this.node.fen}`;
 
   canAnalyseMainline(): boolean {
-    return !this.ongoing && this.mainline.length > 4 && (this.study?.isCevalAllowed() ?? !this.synthetic);
+    return (
+      this.allowLocalEngine() &&
+      !this.ongoing &&
+      this.mainline.length > 4 &&
+      (this.study?.isCevalAllowed() ?? !this.synthetic)
+    );
   }
 
   getNodeKey(): string {

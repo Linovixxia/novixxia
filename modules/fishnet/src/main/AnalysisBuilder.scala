@@ -49,7 +49,7 @@ final private class AnalysisBuilder(evalCache: IFishnetEvalCache)(using Executor
                 id = Analysis.Id(work.game.studyId, work.game.id),
                 initialScore =
                   merged.headOption.flatten.flatMap(_.score).map(WhiteScore(_, work.startPly.turn)),
-                infos = makeInfos(merged, work.game.uciList, work.startPly),
+                infos = makeInfos(merged, work.game.uciList, work.startPly, positions),
                 startPly = work.startPly,
                 date = nowInstant,
                 engine = Engine(
@@ -89,7 +89,8 @@ final private class AnalysisBuilder(evalCache: IFishnetEvalCache)(using Executor
   private def makeInfos(
       evals: List[Option[Evaluation]],
       moves: List[Uci],
-      startedAtPly: Ply
+      startedAtPly: Ply,
+      positions: List[Position]
   ): List[Info] =
     val ambiguousEnd = evals.lastOption.flatten.exists(_.score.isEmpty)
     (if ambiguousEnd then evals.init else evals)
@@ -106,6 +107,9 @@ final private class AnalysisBuilder(evalCache: IFishnetEvalCache)(using Executor
           Info(
             ply = ply,
             eval = Eval(after.score.map(WhiteScore(_, ply.turn)), best),
-            variation = variation.map(uci => SanStr(uci.uci)) // temporary, for UciToSan
+            variation = variation.map(uci => SanStr(uci.uci)), // temporary, for UciToSan
+            brilliant = positions.lift(index).exists(pos =>
+              BrilliantMove(pos, move, before, after, ply)
+            )
           )
         case ((_, _), index) => Info(startedAtPly + index + 1, lila.tree.evals.empty, Nil)

@@ -50,7 +50,7 @@ case class Analysis(
     infosWithInitial
       .sliding(2)
       .collect:
-        case List(prev, info) => info -> info.hasVariation.so(Advice(prev, info))
+        case List(prev, info) => info -> (info.hasVariation || info.brilliant).so(Advice(prev, info))
       .toList
 
   lazy val advices: List[Advice] = infoAdvices.flatMap(_._2)

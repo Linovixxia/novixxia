@@ -5,7 +5,7 @@ import chess.eval.WinPercent
 import chess.format.pgn.{ Comment, SanStr }
 
 // ply AFTER the move was played
-case class Info(ply: Ply, eval: Eval, variation: List[SanStr]):
+case class Info(ply: Ply, eval: Eval, variation: List[SanStr], brilliant: Boolean = false):
 
   export eval.{ cp, mate, best }
 

@@ -84,8 +84,12 @@ export default function (element: HTMLElement, ctrl: AnalyseCtrl) {
         <div id="acpl-chart-container" class="analysis-chart">
           <canvas id="acpl-chart"></canvas>
           <div class="analysis-chart-actions">
-            <i class="analysis-editor" role="button" title="${escapeHtml(i18n.study.analysisEditor)}"
-               data-icon="${licon.Cogs}" tabindex="0"></i>
+            ${
+              ctrl.canAnalyseMainline()
+                ? `<i class="analysis-editor" role="button" title="${escapeHtml(i18n.study.analysisEditor)}"
+               data-icon="${licon.Cogs}" tabindex="0"></i>`
+                : ''
+            }
             <i class="delete${ctrl.idbTree.hasLocalAnalysis ? '' : ' none'}"
                role="button" title="${i18n.study.clearLocal}" data-icon="${licon.X}" tabindex="0"></i>
           </div>
@@ -142,7 +146,9 @@ export default function (element: HTMLElement, ctrl: AnalyseCtrl) {
   if (ctrl.idbTree.hasLocalAnalysis) {
     startAdvantageChart();
   }
-  $panels.on('click', '.analysis-editor', () => site.asset.loadEsm('analyse.local', { init: ctrl }));
+  $panels.on('click', '.analysis-editor', () => {
+    if (ctrl.canAnalyseMainline()) site.asset.loadEsm('analyse.local', { init: ctrl });
+  });
   if (!data.analysis) {
     $panels.find('form.future-game-analysis').on('submit', function (this: HTMLFormElement) {
       if ($(this).hasClass('must-login')) {

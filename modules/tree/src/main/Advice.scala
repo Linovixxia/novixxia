@@ -14,7 +14,8 @@ sealed trait Advice:
     withEval.so(evalComment.so(c => s"($c) ")) +
       (this.match
         case MateAdvice(seq, _, _, _) => seq.desc
-        case CpAdvice(judgment, _, _) => judgment.toString) + "." +
+        case CpAdvice(judgment, _, _) => judgment.toString
+        case BrilliantAdvice(_, _) => "Brilliant move") + "." +
       info.variation.headOption.so: move =>
         s" $move was best."
 
@@ -24,6 +25,7 @@ sealed trait Advice:
 object Advice:
 
   enum Judgement(val glyph: Glyph, val name: String):
+    case Brilliant extends Judgement(Glyph.MoveAssessment.brilliant, "Brilliant")
     case Inaccuracy extends Judgement(Glyph.MoveAssessment.dubious, "Inaccuracy")
     case Mistake extends Judgement(Glyph.MoveAssessment.mistake, "Mistake")
     case Blunder extends Judgement(Glyph.MoveAssessment.blunder, "Blunder")
@@ -32,7 +34,12 @@ object Advice:
   object Judgement:
     val all = values.toList
 
-  def apply(prev: Info, info: Info): Option[Advice] = CpAdvice(prev, info).orElse(MateAdvice(prev, info))
+  def apply(prev: Info, info: Info): Option[Advice] =
+    if info.brilliant then Some(BrilliantAdvice(info, prev))
+    else CpAdvice(prev, info).orElse(MateAdvice(prev, info))
+
+private[tree] case class BrilliantAdvice(info: Info, prev: Info) extends Advice:
+  val judgment = Advice.Judgement.Brilliant
 
 private[tree] case class CpAdvice(
     judgment: Advice.Judgement,

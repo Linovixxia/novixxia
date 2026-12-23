@@ -139,17 +139,22 @@ export class IdbTree {
     try {
       this.cacheMap.set(this.id, { movesDirty: false, cevals: new Map() });
       const [analysis, collapsedPaths, moves, cevals] = await Promise.all([
-        this.analysisDb().then(db => db.getVerified(this.id)),
+        this.ctrl.allowLocalEngine() && this.analysisDb().then(db => db.getVerified(this.id)),
         this.collapseDb().then(db => db.getOpt(this.id)),
         !this.ctrl.study && this.moveDb().then(db => db.getOpt(this.id)),
-        this.cevalDb().then(db => db.getMany(this.cevalRange(this.id))),
+        this.ctrl.allowLocalEngine() ? this.cevalDb().then(db => db.getMany(this.cevalRange(this.id))) : [],
       ]);
       if (analysis) {
         this.cache.localAnalysis = analysis.localUpdate.analysis;
         this.ctrl.mergeMainlineAnalysisData(analysis.localUpdate);
       }
       if (moves !== false && moves?.root) {
-        this.ctrl.tree.merge(completeNode(this.ctrl.variantKey)(moves.root));
+        const root = completeNode(this.ctrl.variantKey)(moves.root);
+        if (!this.ctrl.allowLocalEngine()) {
+          discardCachedAnalysis(root, this.ctrl.tree.root);
+          pruneMainlineAnalysis(root);
+        }
+        this.ctrl.tree.merge(root);
         this.cache.movesDirty = true;
       }
       for (const { path, ceval } of cevals) {
@@ -257,6 +262,27 @@ export class IdbTree {
         .children.filter(x => !x.comp || this.ctrl.settings.showMainlineAnalysis),
     ];
   }
+}
+
+export function discardCachedAnalysis(node: TreeNodeLite, current?: TreeNodeLite): void {
+  delete node.ceval;
+  delete node.threat;
+  delete node.eval;
+  if (node.comments) node.comments = node.comments.filter(comment => !comment.comp);
+  if (node.startingComments) node.startingComments = node.startingComments.filter(comment => !comment.comp);
+  const userGlyphs = node.glyphs?.filter(glyph => !glyph.comp) ?? [];
+  if (userGlyphs.length) {
+    const existing = current?.glyphs ?? [];
+    node.glyphs = [
+      ...existing,
+      ...userGlyphs.filter(glyph => !existing.some(g => g.id === glyph.id && !g.comp)),
+    ];
+  } else delete node.glyphs;
+  for (const child of node.children)
+    discardCachedAnalysis(
+      child,
+      current?.children.find(existing => existing.id === child.id),
+    );
 }
 
 type State = { movesDirty: boolean; cevals: Map<TreePath, LocalEval>; localAnalysis?: AnalysisMeta };

@@ -168,8 +168,9 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
       renderRetro(ctx),
       !ctrl.retro && [
         hl('h2', i18n.site.computerAnalysis),
-        cevalView.renderCeval(ctrl), // beware unsolicited redraws hosing the screen reader
-        cevalView.renderPvs(ctrl),
+        ctrl.canDisplayServerEval() && hl('p', renderEvalAndDepth(ctrl)),
+        ctrl.isCevalAllowed() && cevalView.renderCeval(ctrl),
+        ctrl.isCevalAllowed() && cevalView.renderPvs(ctrl),
         renderAcpl(ctx) || requestAnalysisBtn(ctx),
       ],
       ...(boardFirst ? [] : boardView),

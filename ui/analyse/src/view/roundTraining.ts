@@ -90,7 +90,7 @@ const doRender = (ctrl: AnalyseCtrl): VNode => {
     },
     [
       playerTable(ctrl, 'white'),
-      ctrl.study
+      ctrl.study || !ctrl.allowLocalEngine()
         ? null
         : h(
             'a.button.text',
