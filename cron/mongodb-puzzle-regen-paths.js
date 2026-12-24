@@ -31,6 +31,8 @@ const sep = '|';
 
 const generation = Date.now();
 
+if (!puzzleColl.findOne({}, { _id: 1 })) throw new Error('No puzzles found; existing paths were not changed');
+
 pathNextColl.drop({});
 
 const tiers = [
@@ -45,14 +47,15 @@ const mixBoundaries = [
 ];
 
 const themes = puzzleColl.distinct('themes', {}).filter(t => t && t !== 'checkFirst');
-const openings = db.puzzle2_puzzle
+const openingsResult = puzzleColl
   .aggregate([
     { $unwind: '$opening' },
     { $sortByCount: '$opening' },
     { $limit: maxOpenings },
     { $group: { _id: null, openings: { $push: '$_id' } } },
   ])
-  .next().openings;
+  .next();
+const openings = openingsResult ? openingsResult.openings : [];
 
 function chunkify(a, n) {
   let len = a.length,
@@ -74,6 +77,7 @@ function chunkify(a, n) {
 const padRating = r => (r < 1000 ? '0' : '') + r;
 
 let anyBuggy = false;
+let generatedPaths = 0;
 
 [...themes, ...openings, 'mix'].forEach(theme => {
   // [...openings].forEach(theme => {
@@ -209,9 +213,44 @@ let anyBuggy = false;
       `theme: ${theme}, puzzles: ${nbPuzzles}, path length: ${themeMaxPathLength}, rating buckets: ${nbRatingBuckets}`,
     );
 
-  let prevTier = '',
+  let previous,
     indexInTier = 0,
-    buggy = false;
+    buggy = false,
+    themePaths = 0;
+
+  function writeBucket(bucket, index, next) {
+    const isFirstOfTier = index === 0;
+    const pathLength = Math.max(10, Math.min(maxPathLength, Math.round(bucket.puzzles.length / 30)));
+    const ratingMin = isFirstOfTier ? 100 : Math.floor(bucket._id.min);
+    const ratingMax = next ? Math.floor(next._id.min) : 9999;
+    const nbPaths = Math.max(1, Math.floor(bucket.puzzles.length / pathLength));
+    const allPaths = chunkify(bucket.puzzles, nbPaths);
+    const paths = allPaths.slice(0, maxPathsPerGroup);
+    buggy = buggy || ratingMin > ratingMax;
+    anyBuggy = anyBuggy || buggy;
+    if (verbose || buggy)
+      print(
+        `  ${theme} ${index} ${bucket.tier} ${ratingMin}->${ratingMax} puzzles: ${bucket.puzzles.length} pathLength: ${pathLength} paths: ${allPaths.length}->${paths.length}`,
+      );
+
+    pathNextColl.insertMany(
+      paths.map((ids, j) => ({
+        _id: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMin)}-${padRating(
+          ratingMax,
+        )}${sep}${generation}${sep}${index * maxPathsPerGroup + j}`,
+        min: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMin)}`,
+        max: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMax)}`,
+        ids,
+        tier: bucket.tier,
+        theme,
+        gen: generation,
+      })),
+      {
+        ordered: false,
+      },
+    );
+    themePaths += paths.length;
+  }
 
   puzzleColl
     .aggregate(pipeline, {
@@ -219,50 +258,18 @@ let anyBuggy = false;
       comment: 'regen-paths',
     })
     .forEach(bucket => {
-      if (prevTier === bucket.tier) indexInTier++;
-      else {
-        indexInTier = 0;
-        prevTier = bucket.tier;
+      if (previous) {
+        const sameTier = previous.tier === bucket.tier;
+        writeBucket(previous, indexInTier, sameTier ? bucket : undefined);
+        indexInTier = sameTier ? indexInTier + 1 : 0;
       }
-      const isFirstOfTier = indexInTier === 0;
-      const isLastOfTier = indexInTier === nbRatingBuckets - 1;
-      const pathLength = Math.max(10, Math.min(maxPathLength, Math.round(bucket.puzzles.length / 30)));
-      const ratingMin = isFirstOfTier ? 100 : Math.ceil(bucket._id.min);
-      const ratingMax = isLastOfTier
-        ? 9999
-        : theme === 'mix'
-          ? mixBoundaries[indexInTier + 1]
-          : Math.floor(bucket._id.max);
-      const nbPaths = Math.max(1, Math.floor(bucket.puzzles.length / pathLength));
-      const allPaths = chunkify(bucket.puzzles, nbPaths);
-      const paths = allPaths.slice(0, maxPathsPerGroup);
-      buggy = buggy || (ratingMin === 100 && ratingMax === 9999) || ratingMin > ratingMax;
-      anyBuggy = anyBuggy || buggy;
-      if (verbose || buggy)
-        print(
-          `  ${theme} ${indexInTier} ${bucket.tier} ${ratingMin}->${ratingMax} puzzles: ${bucket.puzzles.length} pathLength: ${pathLength} paths: ${allPaths.length}->${paths.length}`,
-        );
-
-      pathNextColl.insertMany(
-        paths.map((ids, j) => ({
-          _id: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMin)}-${padRating(
-            ratingMax,
-          )}${sep}${generation}${sep}${j}`,
-          min: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMin)}`,
-          max: `${theme}${sep}${bucket.tier}${sep}${padRating(ratingMax)}`,
-          ids,
-          tier: bucket.tier,
-          theme,
-          gen: generation,
-        })),
-        {
-          ordered: false,
-        },
-      );
+      previous = bucket;
     });
+  if (previous) writeBucket(previous, indexInTier, undefined);
 
-  if (!buggy) {
-    pathNextColl.aggregate([{ $merge: pathCollName }]); // much faster!
+  if (!buggy && themePaths) {
+    pathNextColl.aggregate([{ $merge: pathCollName }]).toArray();
+    generatedPaths += themePaths;
     pathColl.deleteMany({
       /* theme: theme */ _id: new RegExp('^' + theme + '\\|'),
       gen: { $ne: generation },
@@ -271,7 +278,9 @@ let anyBuggy = false;
   pathNextColl.drop({});
 });
 
+if (!generatedPaths) throw new Error('No puzzle paths generated; existing paths were not changed');
 if (!anyBuggy) {
   const res = pathColl.deleteMany({ gen: { $ne: generation } });
   if (verbose) print(`Deleted ${res.deletedCount} other gen paths`);
-}
+} else print('Warning: invalid rating ranges detected; affected existing paths were preserved');
+print(`Generated ${generatedPaths} puzzle paths`);
